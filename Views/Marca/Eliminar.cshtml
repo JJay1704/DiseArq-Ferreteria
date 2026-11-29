@@ -1,0 +1,48 @@
+﻿@model Ferreteria.Models.Marca
+
+@{
+    ViewData["Title"] = "Eliminar marca";
+}
+
+<h1>Eliminar marca</h1>
+
+<h4>¿Está seguro de eliminar esta marca?</h4>
+
+<hr />
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">
+        Nombre
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Nombre
+    </dd>
+
+    <dt class="col-sm-3">
+        Descripción
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Descr
+    </dd>
+</dl>
+
+<form asp-action="Eliminar"
+      asp-route-id="@Model.IdMarca"
+      method="post">
+
+    <button type="submit"
+            class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>
