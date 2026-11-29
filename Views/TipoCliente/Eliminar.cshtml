@@ -1,0 +1,48 @@
+﻿@model Ferreteria.Models.TipoCliente
+
+@{
+    ViewData["Title"] = "Eliminar tipo de cliente";
+}
+
+<h1>Eliminar tipo de cliente</h1>
+
+<h4>¿Está seguro de eliminar este tipo de cliente?</h4>
+
+<hr />
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">
+        Tipo
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Tipo
+    </dd>
+
+    <dt class="col-sm-3">
+        Descripción
+    </dt>
+
+    <dd class="col-sm-9">
+        @Model.Descr
+    </dd>
+</dl>
+
+<form asp-action="Eliminar"
+      asp-route-id="@Model.IdTpeCliente"
+      method="post">
+
+    <button type="submit"
+            class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

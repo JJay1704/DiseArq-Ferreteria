@@ -1,0 +1,65 @@
+﻿@model Ferreteria.Models.TipoCliente
+
+@{
+    ViewData["Title"] = "Editar tipo de cliente";
+}
+
+<h1>Editar tipo de cliente</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Editar"
+              asp-route-id="@Model.IdTpeCliente"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="IdTpeCliente" />
+
+            <div class="mb-3">
+                <label asp-for="Tipo"
+                       class="form-label"></label>
+
+                <input asp-for="Tipo"
+                       class="form-control" />
+
+                <span asp-validation-for="Tipo"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descr"
+                       class="form-label">
+                    Descripción
+                </label>
+
+                <textarea asp-for="Descr"
+                          class="form-control"
+                          rows="3"></textarea>
+
+                <span asp-validation-for="Descr"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Regresar
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
