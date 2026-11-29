@@ -1,0 +1,169 @@
+﻿@model Ferreteria.ViewModels.ProductoVM
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Codigo"
+               class="form-label"></label>
+
+        <input asp-for="Codigo"
+               class="form-control" />
+
+        <span asp-validation-for="Codigo"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-8 mb-3">
+        <label asp-for="Nombre"
+               class="form-label"></label>
+
+        <input asp-for="Nombre"
+               class="form-control" />
+
+        <span asp-validation-for="Nombre"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Descripcion"
+           class="form-label"></label>
+
+    <textarea asp-for="Descripcion"
+              class="form-control"
+              rows="3"></textarea>
+
+    <span asp-validation-for="Descripcion"
+          class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="IdCat"
+               class="form-label"></label>
+
+        <select asp-for="IdCat"
+                asp-items="ViewBag.Categorias"
+                class="form-select">
+
+            <option value="">Seleccione una categoría</option>
+
+        </select>
+
+        <span asp-validation-for="IdCat"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="IdMarca"
+               class="form-label"></label>
+
+        <select asp-for="IdMarca"
+                asp-items="ViewBag.Marcas"
+                class="form-select">
+
+            <option value="">Seleccione una marca</option>
+
+        </select>
+
+        <span asp-validation-for="IdMarca"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tipo"
+               class="form-label"></label>
+
+        <input asp-for="Tipo"
+               class="form-control" />
+
+        <span asp-validation-for="Tipo"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Unidad"
+               class="form-label"></label>
+
+        <input asp-for="Unidad"
+               class="form-control"
+               placeholder="Unidad, caja, metro, kilogramo..." />
+
+        <span asp-validation-for="Unidad"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="PrecioCosto"
+               class="form-label"></label>
+
+        <input asp-for="PrecioCosto"
+               type="number"
+               step="0.01"
+               min="0"
+               class="form-control" />
+
+        <span asp-validation-for="PrecioCosto"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="PrecioVenta"
+               class="form-label"></label>
+
+        <input asp-for="PrecioVenta"
+               type="number"
+               step="0.01"
+               min="0.01"
+               class="form-control" />
+
+        <span asp-validation-for="PrecioVenta"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="StockMinimo"
+               class="form-label"></label>
+
+        <input asp-for="StockMinimo"
+               type="number"
+               step="0.01"
+               min="0"
+               class="form-control" />
+
+        <span asp-validation-for="StockMinimo"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ubicacion"
+               class="form-label"></label>
+
+        <input asp-for="Ubicacion"
+               class="form-control" />
+
+        <span asp-validation-for="Ubicacion"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Estado"
+           class="form-label"></label>
+
+    <select asp-for="Estado" class="form-select">
+        <option value="1">Activo</option>
+        <option value="0">Inactivo</option>
+    </select>
+
+    <span asp-validation-for="Estado"
+          class="text-danger"></span>
+</div>

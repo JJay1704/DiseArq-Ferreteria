@@ -1,0 +1,39 @@
+﻿@model Ferreteria.ViewModels.ProductoVM
+
+@{
+    ViewData["Title"] = "Nuevo producto";
+}
+
+<h1>Nuevo producto</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    El producto se registrará con stock inicial de cero.
+    Las existencias se actualizarán mediante los movimientos
+    de inventario.
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        <form asp-action="Crear" method="post">
+
+            <partial name="_Formulario" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
