@@ -1,3 +1,4 @@
+
 using Ferreteria.Data;
 using Ferreteria.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -37,8 +38,10 @@ namespace Ferreteria.Controllers
             {
                 return View(categoria);
             }
+
             _appData.Categorias.Add(categoria);
             await _appData.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -49,11 +52,14 @@ namespace Ferreteria.Controllers
             {
                 return NotFound();
             }
+
             var categoria = await _appData.Categorias.FindAsync(id.Value);
+
             if (categoria == null)
             {
                 return NotFound();
             }
+
             return View(categoria);
         }
 
@@ -64,17 +70,22 @@ namespace Ferreteria.Controllers
             {
                 return NotFound();
             }
+
             if (!ModelState.IsValid)
             {
                 return View(categoria);
             }
+
             var existe = await _appData.Categorias.AnyAsync(c => c.IdCat == id);
+
             if (!existe)
             {
                 return NotFound();
             }
+
             _appData.Categorias.Update(categoria);
             await _appData.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -85,11 +96,14 @@ namespace Ferreteria.Controllers
             {
                 return NotFound();
             }
+
             var categoria = await _appData.Categorias.AsNoTracking().FirstOrDefaultAsync(c => c.IdCat == id);
+
             if (categoria == null)
             {
                 return NotFound();
             }
+
             return View(categoria);
         }
 
@@ -98,12 +112,39 @@ namespace Ferreteria.Controllers
         public async Task<IActionResult> Eliminar(int id)
         {
             var categoria = await _appData.Categorias.FindAsync(id);
+
             if (categoria == null)
             {
                 return NotFound();
             }
+
+            var tieneProductos = await _appData.Productos
+                .AnyAsync(p => p.IdCat == id);
+
+            if (tieneProductos)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "No se puede eliminar la categoría porque tiene productos asociados.");
+
+                return View(categoria);
+            }
+
             _appData.Categorias.Remove(categoria);
-            await _appData.SaveChangesAsync();
+
+            try
+            {
+                await _appData.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "No se pudo eliminar la categoría. Verifique que no tenga registros asociados.");
+
+                return View(categoria);
+            }
+
             return RedirectToAction(nameof(Index));
         }
     }
