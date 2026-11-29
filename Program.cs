@@ -1,3 +1,4 @@
+
 using Ferreteria.Data;
 using Ferreteria.Repositories;
 using Ferreteria.Services;
@@ -10,14 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<AppData>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Ferreteria")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("Ferreteria")));
 
 // Repositorios y servicios
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<ValidacionCookieService>();
 
 builder.Services.AddDistributedMemoryCache();
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(5);
@@ -25,15 +29,20 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
-{
-    options.LoginPath = "/Usuario/Login";
-    options.AccessDeniedPath = "/Usuario/AccesoDenegado";
-    options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
-    options.SlidingExpiration = true;
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
+builder.Services
+    .AddAuthentication(
+        CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Usuario/Login";
+        options.AccessDeniedPath = "/Usuario/AccesoDenegado";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+
+        options.EventsType = typeof(ValidacionCookieService);
+    });
 
 builder.Services.AddAuthorization();
 
@@ -43,7 +52,9 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+
+    // The default HSTS value is 30 days.
+    // You may want to change this for production scenarios.
     app.UseHsts();
 }
 
@@ -57,16 +68,20 @@ app.Use(async (context, next) =>
 {
     if (context.User.Identity?.IsAuthenticated == true)
     {
-        context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        context.Response.Headers.CacheControl =
+            "no-cache, no-store, must-revalidate";
+
         context.Response.Headers.Pragma = "no-cache";
         context.Response.Headers.Expires = "0";
     }
+
     await next();
 });
 
 app.UseAuthorization();
 
 app.UseSession();
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(
