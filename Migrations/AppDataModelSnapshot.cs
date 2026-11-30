@@ -141,6 +141,94 @@ namespace Ferreteria.Migrations
                     b.ToTable("DetVent", (string)null);
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.DetalleOrdenCompra", b =>
+                {
+                    b.Property<int>("IdDetalleOrden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDetalleOrden"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("IdOrdenCompra")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdDetalleOrden");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdOrdenCompra", "IdProducto")
+                        .IsUnique();
+
+                    b.ToTable("DetalleOrdenCompra", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleRequerimiento", b =>
+                {
+                    b.Property<int>("IdDetalleRequerimiento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDetalleRequerimiento"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRequerimiento")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdDetalleRequerimiento");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdRequerimiento", "IdProducto")
+                        .IsUnique();
+
+                    b.ToTable("DetalleRequerimiento", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleTraslado", b =>
+                {
+                    b.Property<int>("IdDetalleTraslado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDetalleTraslado"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdTraslado")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdDetalleTraslado");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdTraslado", "IdProducto")
+                        .IsUnique();
+
+                    b.ToTable("DetalleTraslado", (string)null);
+                });
+
             modelBuilder.Entity("Ferreteria.Models.Empleado", b =>
                 {
                     b.Property<int>("IdEmpleado")
@@ -177,6 +265,101 @@ namespace Ferreteria.Migrations
                     b.HasKey("IdEmpleado");
 
                     b.ToTable("Empleado", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.IngresoCompra", b =>
+                {
+                    b.Property<int>("IdIngresoCompra")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdIngresoCompra"));
+
+                    b.Property<decimal>("CantidadDanada")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("CantidadIngresada")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("CantidadOrdenada")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("CantidadRecibida")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdDetalleOrden")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdOrdenCompra")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("IdIngresoCompra");
+
+                    b.HasIndex("IdDetalleOrden");
+
+                    b.HasIndex("IdOrdenCompra");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("IngresoCompra", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.Inventario", b =>
+                {
+                    b.Property<int>("IdInventario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdInventario"));
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StockActual")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("StockReservado")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdInventario");
+
+                    b.HasIndex("IdSede");
+
+                    b.HasIndex("IdProducto", "IdSede")
+                        .IsUnique();
+
+                    b.ToTable("Inventario", (string)null);
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Marca", b =>
@@ -231,6 +414,117 @@ namespace Ferreteria.Migrations
                     b.HasKey("IdMetPago");
 
                     b.ToTable("MetodoPago", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.MovimientoStock", b =>
+                {
+                    b.Property<int>("IdMovimientoStock")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdMovimientoStock"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("StockAnterior")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("StockPosterior")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdMovimientoStock");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdSede");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("MovimientoStock", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.OrdenCompra", b =>
+                {
+                    b.Property<int>("IdOrdenCompra")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdOrdenCompra"));
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdProveedor")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdRequerimiento")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdOrdenCompra");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("IdProveedor");
+
+                    b.HasIndex("IdRequerimiento");
+
+                    b.HasIndex("IdSede");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("OrdenCompra", (string)null);
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Producto", b =>
@@ -303,6 +597,148 @@ namespace Ferreteria.Migrations
                     b.HasIndex("IdMarca");
 
                     b.ToTable("Producto", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.Proveedor", b =>
+                {
+                    b.Property<int>("IdProveedor")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdProveedor"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Contacto")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Correo")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RazonSocial")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Ruc")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("IdProveedor");
+
+                    b.HasIndex("Activo");
+
+                    b.HasIndex("Ruc")
+                        .IsUnique();
+
+                    b.ToTable("Proveedor", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.RequerimientoCompra", b =>
+                {
+                    b.Property<int>("IdRequerimiento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRequerimiento"));
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("IdRequerimiento");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("IdSede");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("RequerimientoCompra", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.ReservaStock", b =>
+                {
+                    b.Property<int>("IdReserva")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdReserva"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<DateTime>("FechaExpiracion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdVenta")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("IdReserva");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("FechaExpiracion");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdSede");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.HasIndex("IdVenta");
+
+                    b.ToTable("ReservaStock", (string)null);
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Rol", b =>
@@ -413,6 +849,48 @@ namespace Ferreteria.Migrations
                     b.ToTable("TipoCliente", (string)null);
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.Traslado", b =>
+                {
+                    b.Property<int>("IdTraslado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTraslado"));
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("IdSedeDestino")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSedeOrigen")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("IdTraslado");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("IdSedeDestino");
+
+                    b.HasIndex("IdSedeOrigen");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("Traslado", (string)null);
+                });
+
             modelBuilder.Entity("Ferreteria.Models.Usuario", b =>
                 {
                     b.Property<int>("IdUsuario")
@@ -478,6 +956,17 @@ namespace Ferreteria.Migrations
                     b.Property<int>("IdMetodoPago")
                         .HasColumnType("int");
 
+                    b.Property<int>("IdSede")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Impuesto")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<decimal>("Total")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -489,6 +978,8 @@ namespace Ferreteria.Migrations
                     b.HasIndex("IdEmpleado");
 
                     b.HasIndex("IdMetodoPago");
+
+                    b.HasIndex("IdSede");
 
                     b.ToTable("Venta", (string)null);
                 });
@@ -521,6 +1012,177 @@ namespace Ferreteria.Migrations
                     b.Navigation("Venta");
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.DetalleOrdenCompra", b =>
+                {
+                    b.HasOne("Ferreteria.Models.OrdenCompra", "Orden")
+                        .WithMany("Detalles")
+                        .HasForeignKey("IdOrdenCompra")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Orden");
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleRequerimiento", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.RequerimientoCompra", "Requerimiento")
+                        .WithMany("Detalles")
+                        .HasForeignKey("IdRequerimiento")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Requerimiento");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleTraslado", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Traslado", "Traslado")
+                        .WithMany("Detalles")
+                        .HasForeignKey("IdTraslado")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Traslado");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.IngresoCompra", b =>
+                {
+                    b.HasOne("Ferreteria.Models.DetalleOrdenCompra", "Detalle")
+                        .WithMany()
+                        .HasForeignKey("IdDetalleOrden")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.OrdenCompra", "Orden")
+                        .WithMany("Ingresos")
+                        .HasForeignKey("IdOrdenCompra")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Detalle");
+
+                    b.Navigation("Orden");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.Inventario", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Sede");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.MovimientoStock", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Sede");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.OrdenCompra", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Proveedor", "Proveedor")
+                        .WithMany()
+                        .HasForeignKey("IdProveedor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.RequerimientoCompra", "Requerimiento")
+                        .WithMany()
+                        .HasForeignKey("IdRequerimiento")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Proveedor");
+
+                    b.Navigation("Requerimiento");
+
+                    b.Navigation("Sede");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Ferreteria.Models.Producto", b =>
                 {
                     b.HasOne("Ferreteria.Models.Categoria", "Cat")
@@ -538,6 +1200,86 @@ namespace Ferreteria.Migrations
                     b.Navigation("Cat");
 
                     b.Navigation("Marc");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.RequerimientoCompra", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Sede");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.ReservaStock", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Venta", "Venta")
+                        .WithMany()
+                        .HasForeignKey("IdVenta")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Sede");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.Traslado", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Sede", "SedeDestino")
+                        .WithMany()
+                        .HasForeignKey("IdSedeDestino")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Sede", "SedeOrigen")
+                        .WithMany()
+                        .HasForeignKey("IdSedeOrigen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ferreteria.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SedeDestino");
+
+                    b.Navigation("SedeOrigen");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Usuario", b =>
@@ -579,11 +1321,19 @@ namespace Ferreteria.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Ferreteria.Models.Sede", "Sede")
+                        .WithMany()
+                        .HasForeignKey("IdSede")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Cliente");
 
                     b.Navigation("Empleado");
 
                     b.Navigation("MetodoPago");
+
+                    b.Navigation("Sede");
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Categoria", b =>
@@ -611,6 +1361,18 @@ namespace Ferreteria.Migrations
                     b.Navigation("Ventas");
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.OrdenCompra", b =>
+                {
+                    b.Navigation("Detalles");
+
+                    b.Navigation("Ingresos");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.RequerimientoCompra", b =>
+                {
+                    b.Navigation("Detalles");
+                });
+
             modelBuilder.Entity("Ferreteria.Models.Rol", b =>
                 {
                     b.Navigation("Usuarios");
@@ -619,6 +1381,11 @@ namespace Ferreteria.Migrations
             modelBuilder.Entity("Ferreteria.Models.TipoCliente", b =>
                 {
                     b.Navigation("Clientes");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.Traslado", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Venta", b =>

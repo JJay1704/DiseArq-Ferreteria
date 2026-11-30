@@ -1,0 +1,145 @@
+@model IEnumerable<Ferreteria.ViewModels.InventarioVM>
+
+@{
+    ViewData["Title"] = "Inventario por sede";
+}
+
+<h1>Inventario por sede</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Buscar producto</label>
+            <input type="text"
+                   name="buscar"
+                   value="@ViewBag.Buscar"
+                   class="form-control"
+                   placeholder="Buscar por código o nombre" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Sede</label>
+            <select name="idSede"
+                    class="form-select"
+                    asp-items="ViewBag.Sedes">
+                <option value="">Todas las sedes</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <div class="form-check mb-2">
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="soloAlertas"
+                       name="soloAlertas"
+                       value="true"
+                       checked="@ViewBag.SoloAlertas" />
+                <label class="form-check-label" for="soloAlertas">
+                    Solo alertas de stock mínimo
+                </label>
+            </div>
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </div>
+</form>
+
+<p>
+    <a asp-action="Registrar" class="btn btn-primary">
+        Registrar movimiento
+    </a>
+
+    <a asp-action="Movimientos" class="btn btn-outline-primary">
+        Ver movimientos
+    </a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Sede</th>
+                <th>Stock actual</th>
+                <th>Reservado</th>
+                <th>Disponible</th>
+                <th>Mínimo</th>
+                <th>Estado</th>
+                <th>Actualizado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Codigo</td>
+                    <td>@item.Nombre</td>
+                    <td>@item.SedeNombre</td>
+                    <td>@item.StockActual.ToString("N2")</td>
+                    <td>@item.StockReservado.ToString("N2")</td>
+                    <td>@item.StockDisponible.ToString("N2")</td>
+                    <td>@item.StockMinimo.ToString("N2")</td>
+                    <td>
+                        @if (item.StockDisponible <= 0)
+                        {
+                            <span class="badge bg-danger">Sin stock</span>
+                        }
+                        else if (item.TieneAlerta)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Stock bajo
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                    </td>
+                    <td>
+                        @(item.FechaActualizacion?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                    </td>
+                    <td>
+                        <a asp-action="Registrar"
+                           asp-route-idProducto="@item.IdProducto"
+                           asp-route-idSede="@item.IdSede"
+                           class="btn btn-primary btn-sm mb-1">
+                            Registrar
+                        </a>
+
+                        <a asp-action="Detalles"
+                           asp-route-idProducto="@item.IdProducto"
+                           asp-route-idSede="@item.IdSede"
+                           class="btn btn-info btn-sm mb-1">
+                            Detalles
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        No se encontraron registros de inventario con los filtros seleccionados.
+    </p>
+}

@@ -1,0 +1,154 @@
+@model IEnumerable<Ferreteria.ViewModels.OrdenCompraVM>
+
+@{
+    ViewData["Title"] = "Órdenes de compra";
+}
+
+<h1>Órdenes de compra</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Crear" class="btn btn-primary">
+        Nueva orden de compra
+    </a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Proveedor</label>
+            <select name="idProveedor"
+                    class="form-select"
+                    asp-items="ViewBag.Proveedores">
+                <option value="">Todos los proveedores</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Sede</label>
+            <select name="idSede"
+                    class="form-select"
+                    asp-items="ViewBag.Sedes">
+                <option value="">Todas las sedes</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select name="estado"
+                    class="form-select"
+                    asp-items="ViewBag.EstadosFiltro">
+                <option value="">Todos los estados</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Desde</label>
+            <input type="date"
+                   name="desde"
+                   value="@ViewBag.Desde"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Hasta</label>
+            <input type="date"
+                   name="hasta"
+                   value="@ViewBag.Hasta"
+                   class="form-control" />
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>Fecha</th>
+                <th>Proveedor</th>
+                <th>Sede</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IdOrdenCompra</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.ProveedorNombre</td>
+                    <td>@item.SedeNombre</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            @item.EstadoNombre
+                        </span>
+                    </td>
+                    <td>@item.Total.ToString("N2")</td>
+                    <td>
+                        <a asp-action="Detalles"
+                           asp-route-id="@item.IdOrdenCompra"
+                           class="btn btn-info btn-sm mb-1">
+                            Detalles
+                        </a>
+
+                        @if (item.Estado ==
+                             (int)Ferreteria.States.EstadoOrdenCompra.EnCamino)
+                        {
+                            <a asp-action="Recibir"
+                               asp-route-id="@item.IdOrdenCompra"
+                               class="btn btn-success btn-sm mb-1">
+                                Recibir
+                            </a>
+                        }
+
+                        @if (item.Estado !=
+                             (int)Ferreteria.States.EstadoOrdenCompra.Recibida &&
+                             item.Estado !=
+                             (int)Ferreteria.States.EstadoOrdenCompra.Anulada)
+                        {
+                            <a asp-action="CambiarEstado"
+                               asp-route-id="@item.IdOrdenCompra"
+                               class="btn btn-warning btn-sm mb-1">
+                                Cambiar estado
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        No se encontraron órdenes con los filtros seleccionados.
+    </p>
+}

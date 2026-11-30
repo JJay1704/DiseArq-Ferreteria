@@ -1,0 +1,108 @@
+@model Ferreteria.ViewModels.TrasladoVM
+
+@{
+    ViewData["Title"] = "Nuevo traslado entre sedes";
+}
+
+<h1>Nuevo traslado entre sedes</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    El traslado se registra en estado <strong>Pendiente</strong>. Debe ser
+    autorizado por el administrador y luego confirmado para que el stock se
+    descuente de la sede de origen y se ingrese en la sede de destino.
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        <form asp-action="Crear" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdSedeOrigen" class="form-label">
+                        Sede de origen
+                    </label>
+                    <select asp-for="IdSedeOrigen"
+                            class="form-select"
+                            asp-items="ViewBag.Sedes">
+                        <option value="">Seleccione una sede</option>
+                    </select>
+                    <span asp-validation-for="IdSedeOrigen"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdSedeDestino" class="form-label">
+                        Sede de destino
+                    </label>
+                    <select asp-for="IdSedeDestino"
+                            class="form-select"
+                            asp-items="ViewBag.Sedes">
+                        <option value="">Seleccione una sede</option>
+                    </select>
+                    <span asp-validation-for="IdSedeDestino"
+                          class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observacion" class="form-label">
+                    Observación
+                </label>
+                <textarea asp-for="Observacion" class="form-control"
+                          rows="2"></textarea>
+                <span asp-validation-for="Observacion"
+                      class="text-danger"></span>
+            </div>
+
+            <h2 class="h5 mt-4">Productos a trasladar</h2>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th style="width: 180px;">Cantidad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (var i = 0; i < Model.Lineas.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <select asp-for="Lineas[i].IdProducto"
+                                            class="form-select"
+                                            asp-items="ViewBag.Productos">
+                                        <option value="">Seleccione un producto</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input asp-for="Lineas[i].Cantidad"
+                                           class="form-control" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

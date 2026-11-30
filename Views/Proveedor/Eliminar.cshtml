@@ -1,0 +1,36 @@
+@model Ferreteria.ViewModels.ProveedorVM
+
+@{
+    ViewData["Title"] = "Desactivar proveedor";
+}
+
+<h1>Desactivar proveedor</h1>
+
+<hr />
+
+<div class="alert alert-warning">
+    El proveedor no se eliminará físicamente para conservar el historial
+    de órdenes de compra. Solo se desactivará para que no pueda ser
+    seleccionado en nuevas órdenes.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">RUC</dt>
+    <dd class="col-sm-9">@Model.Ruc</dd>
+
+    <dt class="col-sm-3">Razón social</dt>
+    <dd class="col-sm-9">@Model.RazonSocial</dd>
+
+    <dt class="col-sm-3">Contacto</dt>
+    <dd class="col-sm-9">@Model.Contacto</dd>
+</dl>
+
+<form asp-action="Eliminar" asp-route-id="@Model.IdProveedor" method="post">
+    <button type="submit" class="btn btn-danger">
+        Desactivar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

@@ -1,0 +1,102 @@
+@model Ferreteria.ViewModels.InventarioVM
+
+@{
+    ViewData["Title"] = "Detalle de inventario";
+
+    var movimientos =
+        (IEnumerable<Ferreteria.ViewModels.MovimientoStockVM>)
+        ViewBag.Movimientos;
+}
+
+<h1>Detalle de inventario</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-5">Producto</dt>
+            <dd class="col-sm-7">
+                @Model.Codigo - @Model.Nombre
+            </dd>
+
+            <dt class="col-sm-5">Sede</dt>
+            <dd class="col-sm-7">@Model.SedeNombre</dd>
+
+            <dt class="col-sm-5">Stock actual</dt>
+            <dd class="col-sm-7">@Model.StockActual.ToString("N2")</dd>
+
+            <dt class="col-sm-5">Stock reservado</dt>
+            <dd class="col-sm-7">@Model.StockReservado.ToString("N2")</dd>
+
+            <dt class="col-sm-5">Stock disponible</dt>
+            <dd class="col-sm-7">@Model.StockDisponible.ToString("N2")</dd>
+
+            <dt class="col-sm-5">Stock mínimo</dt>
+            <dd class="col-sm-7">@Model.StockMinimo.ToString("N2")</dd>
+
+            <dt class="col-sm-5">Última actualización</dt>
+            <dd class="col-sm-7">
+                @(Model.FechaActualizacion?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+            </dd>
+        </dl>
+
+        @if (Model.TieneAlerta)
+        {
+            <div class="alert alert-warning">
+                El stock disponible está en o por debajo del mínimo.
+            </div>
+        }
+
+        <a asp-action="Registrar"
+           asp-route-idProducto="@Model.IdProducto"
+           asp-route-idSede="@Model.IdSede"
+           class="btn btn-primary">
+            Registrar movimiento
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Regresar
+        </a>
+    </div>
+</div>
+
+<h2 class="mt-4">Movimientos de la sede</h2>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Stock anterior</th>
+                <th>Stock posterior</th>
+                <th>Usuario</th>
+                <th>Referencia</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in movimientos)
+            {
+                <tr>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.TipoNombre</td>
+                    <td>@item.Cantidad.ToString("N2")</td>
+                    <td>@item.StockAnterior.ToString("N2")</td>
+                    <td>@item.StockPosterior.ToString("N2")</td>
+                    <td>@item.UsuarioNombre</td>
+                    <td>@item.Referencia</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!movimientos.Any())
+{
+    <p class="text-muted">
+        Aún no se registran movimientos para este producto y sede.
+    </p>
+}

@@ -1,0 +1,101 @@
+@model Ferreteria.ViewModels.MovimientoStockVM
+
+@{
+    ViewData["Title"] = "Registrar movimiento de stock";
+}
+
+<h1>Registrar movimiento de stock</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    Los movimientos actualizan el stock de la sede seleccionada y se registran
+    con fecha y usuario. El stock disponible es el stock actual menos el
+    stock reservado.
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Registrar" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="IdProducto" class="form-label">
+                    Producto
+                </label>
+                <select asp-for="IdProducto"
+                        class="form-select"
+                        asp-items="ViewBag.Productos">
+                    <option value="">Seleccione un producto</option>
+                </select>
+                <span asp-validation-for="IdProducto"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IdSede" class="form-label">Sede</label>
+                <select asp-for="IdSede"
+                        class="form-select"
+                        asp-items="ViewBag.Sedes">
+                    <option value="">Seleccione una sede</option>
+                </select>
+                <span asp-validation-for="IdSede" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tipo" class="form-label">
+                    Tipo de movimiento
+                </label>
+                <select asp-for="Tipo"
+                        class="form-select"
+                        asp-items="ViewBag.TiposMovimiento">
+                    <option value="">Seleccione un tipo</option>
+                </select>
+                <span asp-validation-for="Tipo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cantidad" class="form-label">
+                    Cantidad
+                </label>
+                <input asp-for="Cantidad" class="form-control" />
+                <span asp-validation-for="Cantidad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Referencia" class="form-label">
+                    Referencia
+                </label>
+                <input asp-for="Referencia" class="form-control"
+                       placeholder="Ej. OC-1, PV-1, TR-1" />
+                <span asp-validation-for="Referencia"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observacion" class="form-label">
+                    Observación
+                </label>
+                <textarea asp-for="Observacion" class="form-control"
+                          rows="2"></textarea>
+                <span asp-validation-for="Observacion"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

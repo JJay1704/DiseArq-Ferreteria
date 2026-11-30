@@ -1,54 +1,164 @@
-@model Ferreteria.Models.Venta
+@model Ferreteria.ViewModels.VentaVM
+@using Ferreteria.ViewModels
 
-@using Ferreteria.States
 @{
-    ViewData["Title"] = "Nueva Venta";
+    ViewData["Title"] = "Nuevo pedido de venta";
 }
 
-<div class="container mt-4">
-    <h1>Registro de Ventas</h1>
-    <hr />
-    <div class="row">
-        <div class="col-md-6">
-            <form asp-action="Crear" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <div class="mb-3">
-                    <label asp-for="IdCliente" class="form-label">Cliente</label>
-                    <select asp-for="IdCliente" class="form-select" asp-items="ViewBag.IdCliente">
+<h1>Nuevo pedido de venta</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    El sistema valida el stock disponible en la sede, calcula automáticamente
+    el subtotal, el IGV (@(Ferreteria.ViewModels.VentaVM.TasaIgv.ToString("P0")))
+    y el total, y reserva el stock por <strong>24 horas</strong> mientras se
+    espera el comprobante de pago.
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Crear" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdCliente" class="form-label">
+                        Cliente
+                    </label>
+                    <select asp-for="IdCliente"
+                            class="form-select"
+                            asp-items="ViewBag.Clientes">
                         <option value="">Seleccione un cliente</option>
                     </select>
                     <span asp-validation-for="IdCliente" class="text-danger"></span>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="IdEmpleado" class="form-label">Empleado</label>
-                    <select asp-for="IdEmpleado" class="form-select" asp-items="ViewBag.IdEmpleado">
-                        <option value="">Seleccione un empleado</option>
-                    </select>
-                    <span asp-validation-for="IdEmpleado" class="text-danger"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="IdMetodoPago" class="form-label">Método de pago</label>
-                    <select asp-for="IdMetodoPago" class="form-select" asp-items="ViewBag.IdMetodoPago">
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdMetodoPago" class="form-label">
+                        Método de pago
+                    </label>
+                    <select asp-for="IdMetodoPago"
+                            class="form-select"
+                            asp-items="ViewBag.MetodosPago">
                         <option value="">Seleccione un método de pago</option>
                     </select>
                     <span asp-validation-for="IdMetodoPago" class="text-danger"></span>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="Total" class="form-label">Total</label>
-                    <input asp-for="Total" class="form-control" />
-                    <span asp-validation-for="Total" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdEmpleado" class="form-label">
+                        Vendedor
+                    </label>
+                    <select asp-for="IdEmpleado"
+                            class="form-select"
+                            asp-items="ViewBag.Empleados">
+                        <option value="">Seleccione un vendedor</option>
+                    </select>
+                    <span asp-validation-for="IdEmpleado" class="text-danger"></span>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Estado inicial</label>
-                    <input class="form-control" value="@EstadoVenta.Pendiente" readonly />
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IdSede" class="form-label">
+                        Sede de entrega
+                    </label>
+                    <select asp-for="IdSede"
+                            class="form-select"
+                            asp-items="ViewBag.Sedes">
+                        <option value="">Seleccione una sede</option>
+                    </select>
+                    <span asp-validation-for="IdSede" class="text-danger"></span>
                 </div>
-                <button type="submit" class="btn btn-primary">Guardar</button>
-                <a asp-action="Index" class="btn btn-secondary">Volver</a>
-            </form>
-        </div>
+            </div>
+
+            <h2 class="h5 mt-4">Productos del pedido</h2>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th style="width: 110px;">Cantidad</th>
+                            <th style="width: 140px;">Precio unitario</th>
+                            <th style="width: 130px;">Descuento</th>
+                            <th style="width: 140px;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Lineas.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <select asp-for="Lineas[i].IdProducto"
+                                            class="form-select"
+                                            asp-items="ViewBag.Productos">
+                                        <option value="">Seleccione un producto</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input asp-for="Lineas[i].Cantidad"
+                                           class="form-control" />
+                                </td>
+                                <td>
+                                    <input asp-for="Lineas[i].PrecioUnitario"
+                                           class="form-control" />
+                                </td>
+                                <td>
+                                    <input asp-for="Lineas[i].Descuento"
+                                           class="form-control" />
+                                </td>
+                                <td class="align-middle">
+                                    @Model.Lineas[i].Subtotal.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row justify-content-end mb-3">
+                <div class="col-md-4">
+                    <table class="table table-sm table-borderless">
+                        <tbody>
+                            <tr>
+                                <th class="text-end">Subtotal</th>
+                                <td class="text-end">
+                                    @Model.SubtotalCalculado.ToString("N2")
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">IGV (@VentaVM.TasaIgv.ToString("P0"))</th>
+                                <td class="text-end">
+                                    @Model.ImpuestoCalculado.ToString("N2")
+                                </td>
+                            </tr>
+                            <tr class="table-active">
+                                <th class="text-end">Total</th>
+                                <td class="text-end">
+                                    <strong>@Model.TotalCalculado.ToString("N2")</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Registrar pedido
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+        </form>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

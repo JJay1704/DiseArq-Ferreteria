@@ -1,47 +1,52 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Security.Claims;
+using Ferreteria.Services;
+using Ferreteria.States;
+using Ferreteria.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using Ferreteria.Data;
-using Ferreteria.Models;
-using Ferreteria.States;
-using StateMachine.Core;
 
 namespace Ferreteria.Controllers
 {
     [Authorize(Roles = "Administrador,Vendedor")]
     public class VentaController : Controller
     {
-        private readonly AppData _context;
-        private readonly StateMachine<EstadoVenta> _stateMachine = new VentaStateMachineConfig().Build();
+        private readonly IVentaService _ventaService;
 
-        public VentaController(AppData context)
+        public VentaController(IVentaService ventaService)
         {
-            _context = context;
+            _ventaService = ventaService;
         }
 
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            int? idSede,
+            EstadoVenta? estado,
+            DateTime? desde,
+            DateTime? hasta)
         {
-            var appData = _context.Ventas.Include(v => v.Cliente).Include(v => v.Empleado).Include(v => v.MetodoPago);
-            return View(await appData.ToListAsync());
+            DateTime? hastaExclusivo = hasta.HasValue
+                ? hasta.Value.Date.AddDays(1)
+                : null;
+
+            var ventas = await _ventaService.ListarVentasAsync(
+                idSede, estado, desde, hastaExclusivo);
+
+            ViewBag.IdSede = idSede;
+            ViewBag.Estado = estado;
+            ViewBag.Desde = desde?.ToString("yyyy-MM-dd");
+            ViewBag.Hasta = hasta?.ToString("yyyy-MM-dd");
+
+            await CargarFiltros(idSede, estado);
+
+            return View(ventas);
         }
 
-        public async Task<IActionResult> Detalles(int? id)
+        [HttpGet]
+        public async Task<IActionResult> Detalles(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            var venta = await _ventaService.ObtenerVentaAsync(id);
 
-            var venta = await _context.Ventas
-                .Include(v => v.Cliente)
-                .Include(v => v.Empleado)
-                .Include(v => v.MetodoPago)
-                .FirstOrDefaultAsync(m => m.IdVenta == id);
             if (venta == null)
             {
                 return NotFound();
@@ -50,136 +55,183 @@ namespace Ferreteria.Controllers
             return View(venta);
         }
 
-        public IActionResult Crear()
+        [HttpGet]
+        public async Task<IActionResult> Crear()
         {
-            var venta = new Venta { Estado = (int)EstadoVenta.Pendiente };
-            PopulateLookups(venta, incluirTransiciones: false);
-            return View(venta);
+            var modelo = new VentaVM();
+
+            await CargarListas(modelo);
+
+            return View(modelo);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear([Bind("IdVenta,Fecha,IdCliente,IdEmpleado,IdMetodoPago,Total,Estado")] Venta venta)
+        public async Task<IActionResult> Crear(VentaVM modelo)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                venta.Estado = (int)EstadoVenta.Pendiente;
-                _context.Add(venta);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            PopulateLookups(venta, incluirTransiciones: false);
-            return View(venta);
-        }
-
-        public async Task<IActionResult> Editar(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
+                await CargarListas(modelo);
+                return View(modelo);
             }
 
-            var venta = await _context.Ventas.FindAsync(id);
-            if (venta == null)
+            var claimId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(claimId, out int idUsuario))
             {
-                return NotFound();
+                return Forbid();
             }
-            PopulateLookups(venta);
-            return View(venta);
+
+            var (error, id) = await _ventaService
+                .CrearPedidoAsync(modelo, idUsuario);
+
+            if (error != null)
+            {
+                ModelState.AddModelError(string.Empty, error);
+
+                await CargarListas(modelo);
+
+                return View(modelo);
+            }
+
+            TempData["Mensaje"] =
+                "Pedido registrado. El stock quedó reservado por 24 horas.";
+
+            return RedirectToAction(nameof(Detalles), new { id });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(int id, [Bind("IdVenta,Fecha,IdCliente,IdEmpleado,IdMetodoPago,Total,Estado")] Venta venta)
+        public async Task<IActionResult> Confirmar(int id)
         {
-            if (id != venta.IdVenta)
+            if (!TryObtenerUsuario(out int idUsuario))
             {
-                return NotFound();
+                return Forbid();
             }
 
-            var ventaGuardada = await _context.Ventas.FindAsync(id);
-            if (ventaGuardada == null)
+            var error = await _ventaService
+                .ConfirmarVentaAsync(id, idUsuario);
+
+            if (error != null)
             {
-                return NotFound();
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Mensaje"] =
+                    "Venta confirmada. La reserva se consumió y el stock se descontó.";
             }
 
-            var estadoActual = (EstadoVenta)ventaGuardada.Estado;
-            var estadoSolicitadoValido = Enum.IsDefined(typeof(EstadoVenta), venta.Estado);
-            if (!estadoSolicitadoValido || !_stateMachine.CanTransition(estadoActual, (EstadoVenta)venta.Estado))
-            {
-                ModelState.AddModelError(nameof(venta.Estado), "La transición al estado seleccionado no está permitida.");
-            }
-
-            if (ModelState.IsValid)
-            {
-                ventaGuardada.Fecha = venta.Fecha;
-                ventaGuardada.IdCliente = venta.IdCliente;
-                ventaGuardada.IdEmpleado = venta.IdEmpleado;
-                ventaGuardada.IdMetodoPago = venta.IdMetodoPago;
-                ventaGuardada.Total = venta.Total;
-                ventaGuardada.Estado = venta.Estado;
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-
-            venta.Estado = Enum.IsDefined(typeof(EstadoVenta), ventaGuardada.Estado)
-                ? (int)estadoActual
-                : ventaGuardada.Estado;
-            PopulateLookups(venta);
-            return View(venta);
+            return RedirectToAction(nameof(Detalles), new { id });
         }
 
-        public async Task<IActionResult> Eliminar(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var venta = await _context.Ventas
-                .Include(v => v.Cliente)
-                .Include(v => v.Empleado)
-                .Include(v => v.MetodoPago)
-                .FirstOrDefaultAsync(m => m.IdVenta == id);
-            if (venta == null)
-            {
-                return NotFound();
-            }
-
-            return View(venta);
-        }
-
-        [HttpPost, ActionName("Eliminar")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> Anular(int id)
         {
-            var venta = await _context.Ventas.FindAsync(id);
-            if (venta != null)
+            if (!TryObtenerUsuario(out int idUsuario))
             {
-                _context.Ventas.Remove(venta);
+                return Forbid();
             }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            var error = await _ventaService.AnularVentaAsync(id, idUsuario);
+
+            if (error != null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Mensaje"] =
+                    "Venta anulada. El stock reservado fue liberado.";
+            }
+
+            return RedirectToAction(nameof(Detalles), new { id });
         }
 
-        private void PopulateLookups(Venta venta, bool incluirTransiciones = true)
+        [HttpGet]
+        public async Task<IActionResult> Reservas(
+            bool soloActivas = true, bool soloVencidas = false)
         {
-            ViewData["IdCliente"] = new SelectList(_context.Clientes, "IdCliente", "Nombres", venta.IdCliente);
-            ViewData["IdEmpleado"] = new SelectList(_context.Empleados, "IdEmpleado", "Nombres", venta.IdEmpleado);
-            ViewData["IdMetodoPago"] = new SelectList(_context.MetodosPago, "IdMetPago", "Nombre", venta.IdMetodoPago);
+            ViewBag.SoloActivas = soloActivas;
+            ViewBag.SoloVencidas = soloVencidas;
 
-            var estadoActual = (EstadoVenta)venta.Estado;
-            var estados = !incluirTransiciones
-                ? new[] { EstadoVenta.Pendiente }
-                : Enum.IsDefined(typeof(EstadoVenta), venta.Estado)
-                    ? _stateMachine.AvailableStates(estadoActual)
-                    : Enum.GetValues<EstadoVenta>();
-            ViewData["Estados"] = new SelectList(
-                estados.Select(estado => new { Value = (int)estado, Text = estado.ToString() }),
-                "Value",
-                "Text",
-                venta.Estado);
+            var reservas = await _ventaService
+                .ListarReservasAsync(soloActivas, soloVencidas);
+
+            return View(reservas);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LiberarVencidas()
+        {
+            if (!TryObtenerUsuario(out int idUsuario))
+            {
+                return Forbid();
+            }
+
+            var (error, cantidad) = await _ventaService
+                .LiberarReservasVencidasAsync(idUsuario);
+
+            if (error != null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Mensaje"] = cantidad == 0
+                    ? "No hay reservas vencidas pendientes de liberar."
+                    : $"Se liberaron {cantidad} reserva(s) vencida(s).";
+            }
+
+            return RedirectToAction(nameof(Reservas));
+        }
+
+        private bool TryObtenerUsuario(out int idUsuario)
+        {
+            var claimId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return int.TryParse(claimId, out idUsuario);
+        }
+
+        private async Task CargarFiltros(int? idSede, EstadoVenta? estado)
+        {
+            ViewBag.Sedes = new SelectList(
+                await _ventaService.ListarSedesAsync(),
+                "IdSede", "Nombre", idSede);
+
+            ViewBag.Estados = new SelectList(
+                Enum.GetValues<EstadoVenta>()
+                    .Select(e => new
+                    {
+                        Id = (int)e,
+                        Nombre = e.ToString()
+                    }),
+                "Id", "Nombre", estado);
+        }
+
+        private async Task CargarListas(VentaVM modelo)
+        {
+            ViewBag.Clientes = new SelectList(
+                await _ventaService.ListarClientesAsync(),
+                "IdCliente", "Nombres", modelo.IdCliente);
+
+            ViewBag.Empleados = new SelectList(
+                await _ventaService.ListarEmpleadosAsync(),
+                "IdEmpleado", "Nombres", modelo.IdEmpleado);
+
+            ViewBag.MetodosPago = new SelectList(
+                await _ventaService.ListarMetodosPagoAsync(),
+                "IdMetPago", "Nombre", modelo.IdMetodoPago);
+
+            ViewBag.Sedes = new SelectList(
+                await _ventaService.ListarSedesAsync(),
+                "IdSede", "Nombre", modelo.IdSede);
+
+            ViewBag.Productos = new SelectList(
+                await _ventaService.ListarProductosAsync(),
+                "IdProducto", "Nombre");
         }
     }
 }

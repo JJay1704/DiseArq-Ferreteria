@@ -1,0 +1,182 @@
+@model IEnumerable<Ferreteria.ViewModels.TrasladoVM>
+
+@{
+    ViewData["Title"] = "Traslados entre sedes";
+}
+
+<h1>Traslados entre sedes</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Crear" class="btn btn-primary">
+        Nuevo traslado
+    </a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Sede de origen</label>
+            <select name="idSedeOrigen"
+                    class="form-select"
+                    asp-items="ViewBag.Sedes">
+                <option value="">Todas las sedes</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Sede de destino</label>
+            <select name="idSedeDestino"
+                    class="form-select"
+                    asp-items="ViewBag.Sedes">
+                <option value="">Todas las sedes</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select name="estado"
+                    class="form-select"
+                    asp-items="ViewBag.EstadosFiltro">
+                <option value="">Todos los estados</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Desde</label>
+            <input type="date"
+                   name="desde"
+                   value="@ViewBag.Desde"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Hasta</label>
+            <input type="date"
+                   name="hasta"
+                   value="@ViewBag.Hasta"
+                   class="form-control" />
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>Fecha</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Estado</th>
+                <th>Productos</th>
+                <th>Observación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IdTraslado</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.SedeOrigenNombre</td>
+                    <td>@item.SedeDestinoNombre</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            @item.EstadoNombre
+                        </span>
+                    </td>
+                    <td>@item.Lineas.Count</td>
+                    <td>@item.Observacion</td>
+                    <td>
+                        <a asp-action="Detalles"
+                           asp-route-id="@item.IdTraslado"
+                           class="btn btn-info btn-sm mb-1">
+                            Detalles
+                        </a>
+
+                        @if (item.Estado ==
+                             (int)Ferreteria.States.EstadoTraslado.Pendiente)
+                        {
+                            <form asp-action="Autorizar"
+                                  asp-route-id="@item.IdTraslado"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-primary btn-sm mb-1">
+                                    Autorizar
+                                </button>
+                            </form>
+
+                            <form asp-action="Anular"
+                                  asp-route-id="@item.IdTraslado"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm mb-1">
+                                    Anular
+                                </button>
+                            </form>
+                        }
+
+                        @if (item.Estado ==
+                             (int)Ferreteria.States.EstadoTraslado.Autorizado)
+                        {
+                            <form asp-action="Confirmar"
+                                  asp-route-id="@item.IdTraslado"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-success btn-sm mb-1">
+                                    Confirmar
+                                </button>
+                            </form>
+
+                            <form asp-action="Anular"
+                                  asp-route-id="@item.IdTraslado"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm mb-1">
+                                    Anular
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        No se encontraron traslados con los filtros seleccionados.
+    </p>
+}
