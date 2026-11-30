@@ -42,8 +42,26 @@ namespace Ferreteria.Services
         public async Task<VentaVM?> ObtenerVentaAsync(int idVenta)
         {
             var venta = await _ventaRepository.GetVentaAsync(idVenta);
+            if (venta == null)
+            {
+                return null;
+            }
 
-            return venta == null ? null : MapVenta(venta);
+            var modelo = MapVenta(venta);
+            var cliente = await _ventaRepository.GetClienteAsync(venta.IdCliente);
+            if (cliente != null)
+            {
+                 modelo.ClienteNombre = string.Join(" ", new[]
+                {
+                    cliente.Nombres,
+                    cliente.ApePat,
+                    cliente.ApeMat
+                }.Where(parte => !string.IsNullOrWhiteSpace(parte)));
+                modelo.ClienteTipoDocumento = cliente.TipoDoc;
+                modelo.ClienteNumeroDocumento = cliente.NumDoc;
+            }
+
+            return modelo;
         }
 
         public async Task<List<ReservaStockVM>> ListarReservasAsync(
@@ -105,9 +123,17 @@ namespace Ferreteria.Services
                 return ("El usuario de la sesión ya no existe.", 0);
             }
 
-            if (!await _ventaRepository.ClienteExisteAsync(modelo.IdCliente))
+            var cliente = await _ventaRepository.GetClienteAsync(modelo.IdCliente);
+            if (cliente == null)
             {
                 return ("El cliente seleccionado no existe.", 0);
+            }
+
+            if (string.IsNullOrWhiteSpace(cliente.Nombres) ||
+                string.IsNullOrWhiteSpace(cliente.TipoDoc) ||
+                string.IsNullOrWhiteSpace(cliente.NumDoc))
+            {
+                return ("El cliente debe tener nombre, tipo y número de documento registrados.", 0);
             }
 
             if (!await _ventaRepository.MetodoPagoExisteAsync(modelo.IdMetodoPago))
@@ -135,7 +161,7 @@ namespace Ferreteria.Services
             }
 
             var lineas = modelo.Lineas
-                .Where(l => l.IdProducto > 0 || l.Cantidad > 0 ||
+                .Where(l => l.IdProducto.HasValue || l.Cantidad > 0 ||
                             l.PrecioUnitario > 0 || l.Descuento > 0)
                 .ToList();
 
@@ -144,8 +170,9 @@ namespace Ferreteria.Services
                 return ("Ingrese al menos un producto para el pedido.", 0);
             }
 
-            if (lineas.Any(l => l.IdProducto <= 0 || l.Cantidad <= 0 ||
-                                l.PrecioUnitario < 0 || l.Descuento < 0))
+            if (lineas.Any(l => !l.IdProducto.HasValue || l.IdProducto.Value <= 0 ||
+                                l.Cantidad <= 0 || l.PrecioUnitario < 0 ||
+                                l.Descuento < 0))
             {
                 return ("Cada línea debe tener producto, cantidad y precios válidos.", 0);
             }
@@ -162,15 +189,16 @@ namespace Ferreteria.Services
                 return ("El descuento no puede superar el subtotal de la línea.", 0);
             }
 
-            if (lineas.Select(l => l.IdProducto).Distinct().Count() != lineas.Count)
+            if (lineas.Select(l => l.IdProducto!.Value).Distinct().Count() != lineas.Count)
             {
                 return ("No se puede repetir un producto en el pedido.", 0);
             }
 
             foreach (var linea in lineas)
             {
+                var idProducto = linea.IdProducto!.Value;
                 var producto = await _ventaRepository
-                    .GetProductoAsync(linea.IdProducto);
+                    .GetProductoAsync(idProducto);
 
                 if (producto == null || producto.Estado != 1)
                 {
@@ -183,7 +211,7 @@ namespace Ferreteria.Services
                 }
 
                 var stock = await _inventarioService
-                    .ObtenerStockAsync(linea.IdProducto, modelo.IdSede);
+                    .ObtenerStockAsync(idProducto, modelo.IdSede);
 
                 if (stock == null)
                 {
@@ -207,7 +235,7 @@ namespace Ferreteria.Services
                 Estado = (int)EstadoVenta.Pendiente,
                 Detalles = lineas.Select(l => new DetVenta
                 {
-                    IdProducto = l.IdProducto,
+                    IdProducto = l.IdProducto!.Value,
                     Cant = l.Cantidad,
                     PrecUnit = l.PrecioUnitario,
                     Descuento = l.Descuento
@@ -542,7 +570,16 @@ namespace Ferreteria.Services
                 IdVenta = venta.IdVenta,
                 Fecha = venta.Fecha,
                 IdCliente = venta.IdCliente,
-                ClienteNombre = venta.Cliente?.Nombres,
+                ClienteNombre = venta.Cliente == null
+                    ? null
+                    : string.Join(" ", new[]
+                    {
+                        venta.Cliente.Nombres,
+                        venta.Cliente.ApePat,
+                        venta.Cliente.ApeMat
+                    }.Where(parte => !string.IsNullOrWhiteSpace(parte))),
+                ClienteTipoDocumento = venta.Cliente?.TipoDoc,
+                ClienteNumeroDocumento = venta.Cliente?.NumDoc,
                 IdEmpleado = venta.IdEmpleado,
                 EmpleadoNombre = venta.Empleado?.Nombres,
                 IdMetodoPago = venta.IdMetodoPago,

@@ -1,0 +1,73 @@
+@model Ferreteria.ViewModels.ReporteInventarioVM
+
+@{
+    ViewData["Title"] = "Reporte de inventario";
+}
+
+<h1>Reporte de inventario</h1>
+<p class="text-muted">Muestra existencias actuales; no representa un historial de stock a una fecha pasada.</p>
+
+<form method="get" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-4">
+            <label for="buscar" class="form-label">Producto o código</label>
+            <input id="buscar" name="buscar" value="@Model.Buscar" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <label for="idSede" class="form-label">Sede</label>
+            <select id="idSede" name="idSede" asp-items="Model.Sedes" class="form-select"><option value="">Todas las sedes</option></select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <div class="form-check mb-2">
+                <input id="soloAlertas" name="soloAlertas" type="checkbox" value="true" checked="@Model.SoloAlertas" class="form-check-input" />
+                <label for="soloAlertas" class="form-check-label">Solo alertas</label>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card card-body"><span class="text-muted">Stock físico</span><strong class="fs-4">@Model.StockFisicoTotal.ToString("N2")</strong></div></div>
+    <div class="col-md-4"><div class="card card-body"><span class="text-muted">Stock disponible</span><strong class="fs-4">@Model.StockDisponibleTotal.ToString("N2")</strong></div></div>
+    <div class="col-md-4"><div class="card card-body"><span class="text-muted">Alertas de stock mínimo</span><strong class="fs-4">@Model.CantidadAlertas</strong></div></div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead><tr><th>Código</th><th>Producto</th><th>Sede</th><th>Unidad</th><th class="text-end">Físico</th><th class="text-end">Reservado</th><th class="text-end">Disponible</th><th class="text-end">Mínimo</th><th>Actualizado</th><th>Alerta</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Filas)
+            {
+                <tr>
+                    <td>@item.Codigo</td>
+                    <td>@item.Producto</td>
+                    <td>@item.Sede</td>
+                    <td>@item.Unidad</td>
+                    <td class="text-end">@item.StockActual.ToString("N2")</td>
+                    <td class="text-end">@item.StockReservado.ToString("N2")</td>
+                    <td class="text-end">@item.StockDisponible.ToString("N2")</td>
+                    <td class="text-end">@item.StockMinimo.ToString("N2")</td>
+                    <td>@(item.Actualizado?.ToString("dd/MM/yyyy HH:mm") ?? "Sin movimientos")</td>
+                    <td>
+                        @if (item.TieneAlerta)
+                        {
+                            <span class="badge bg-warning text-dark">Stock bajo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Normal</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (!Model.Filas.Any())
+{
+    <p class="text-muted">No se encontraron productos con los filtros seleccionados.</p>
+}
+<a asp-action="Index" class="btn btn-secondary">Volver a reportes</a>

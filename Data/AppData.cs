@@ -32,6 +32,8 @@ namespace Ferreteria.Data
         public DbSet<ReservaStock> ReservasStock { get; set; }
         public DbSet<Traslado> Traslados { get; set; }
         public DbSet<DetalleTraslado> DetallesTraslado { get; set; }
+        public DbSet<ComprobanteElectronico> ComprobantesElectronicos { get; set; }
+        public DbSet<DetalleComprobanteElectronico> DetallesComprobantesElectronicos { get; set; }
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
@@ -566,6 +568,60 @@ namespace Ferreteria.Data
             modelBuilder.Entity<DetalleTraslado>()
                 .HasIndex(d => new { d.IdTraslado, d.IdProducto })
                 .IsUnique();
+
+            #endregion
+
+            #region Configuración de Comprobantes Electrónicos
+
+            modelBuilder.Entity<ComprobanteElectronico>()
+                .ToTable("ComprobanteElectronico")
+                .HasKey(c => c.IdComprobante);
+
+            modelBuilder.Entity<ComprobanteElectronico>()
+                .HasOne(c => c.Venta)
+                .WithMany()
+                .HasForeignKey(c => c.IdVenta)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ComprobanteElectronico>()
+                .HasIndex(c => c.IdVenta)
+                .IsUnique();
+
+            modelBuilder.Entity<ComprobanteElectronico>()
+                .HasIndex(c => new { c.Tipo, c.Serie, c.Correlativo })
+                .IsUnique();
+
+            modelBuilder.Entity<ComprobanteElectronico>()
+                .HasIndex(c => c.FechaEmision);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .ToTable("DetalleComprobanteElectronico")
+                .HasKey(d => d.IdDetalleComprobante);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .HasOne(d => d.Comprobante)
+                .WithMany(c => c.Detalles)
+                .HasForeignKey(d => d.IdComprobante)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .Property(d => d.Cantidad)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .Property(d => d.PrecioUnitario)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .Property(d => d.Descuento)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .Property(d => d.Importe)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<DetalleComprobanteElectronico>()
+                .HasIndex(d => d.IdComprobante);
 
             #endregion
 

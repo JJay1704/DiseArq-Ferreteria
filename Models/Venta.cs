@@ -29,13 +29,13 @@ namespace Ferreteria.Models
 
         // Relaciones
         [ForeignKey("IdCliente")]
-        public virtual Cliente Cliente { get; set; } = new Cliente();
+        public virtual Cliente Cliente { get; set; } = null!;
 
         [ForeignKey("IdEmpleado")]
-        public virtual Empleado Empleado { get; set; } = new Empleado();
+        public virtual Empleado Empleado { get; set; } = null!;
 
         [ForeignKey("IdMetodoPago")]
-        public virtual MetodoPago MetodoPago { get; set; } = new MetodoPago();
+        public virtual MetodoPago MetodoPago { get; set; } = null!;
 
         [ForeignKey("IdSede")]
         public virtual Sede Sede { get; set; } = null!;

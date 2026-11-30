@@ -1,11 +1,11 @@
 ﻿@using System.Security.Claims
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Ferreteria</title>
+    <title>@ViewData["Title"] - Ferretería</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,69 +13,123 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Ferreteria</a>
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Ferretería</a>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+                        aria-expanded="false" aria-label="Mostrar u ocultar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-
-                    <ul class="navbar-nav align-items-sm-center">
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item me-3">
-                                <span class="text-dark fw-bold">
-                                    @User.Identity.Name
-                                </span>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Responsable de almacén") || User.IsInRole("Vendedor"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="inventoryMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Inventario</a>
+                                    <ul class="dropdown-menu" aria-labelledby="inventoryMenu">
+                                        <li><a class="dropdown-item" asp-controller="Inventario" asp-action="Index">Existencias por sede</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Inventario" asp-action="Movimientos">Movimientos de stock</a></li>
+                                        @if (User.IsInRole("Administrador") || User.IsInRole("Responsable de almacén"))
+                                        {
+                                            <li><hr class="dropdown-divider" /></li>
+                                            <li><a class="dropdown-item" asp-controller="Inventario" asp-action="Registrar">Registrar movimiento</a></li>
+                                        }
+                                    </ul>
+                                </li>
 
-                                <br />
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="purchasesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Compras</a>
+                                    <ul class="dropdown-menu" aria-labelledby="purchasesMenu">
+                                        <li><a class="dropdown-item" asp-controller="OrdenCompra" asp-action="Index">Órdenes de compra</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Requerimiento" asp-action="Index">Requerimientos</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Proveedor" asp-action="Index">Proveedores</a></li>
+                                    </ul>
+                                </li>
+                            }
 
-                                <small class="text-muted">
-                                    @User.FindFirst(ClaimTypes.Role)?.Value
-                                </small>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="salesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Ventas</a>
+                                    <ul class="dropdown-menu" aria-labelledby="salesMenu">
+                                        <li><a class="dropdown-item" asp-controller="Venta" asp-action="Index">Ventas</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Venta" asp-action="Reservas">Reservas de stock</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Comprobante" asp-action="Index">Comprobantes electrónicos</a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Responsable de almacén") || User.IsInRole("Vendedor"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Traslado" asp-action="Index">Traslados</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Reportes" asp-action="Index">Reportes</a>
+                                </li>
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="catalogMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catálogos</a>
+                                    <ul class="dropdown-menu" aria-labelledby="catalogMenu">
+                                        <li><a class="dropdown-item" asp-controller="Sede" asp-action="Index">Sedes</a></li>
+                                        @if (User.IsInRole("Administrador") || User.IsInRole("Responsable de almacén"))
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Producto" asp-action="Index">Productos</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Categoria" asp-action="Index">Categorías</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Marca" asp-action="Index">Marcas</a></li>
+                                        }
+                                        @if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="Cliente" asp-action="Index">Clientes</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="adminMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administración</a>
+                                    <ul class="dropdown-menu" aria-labelledby="adminMenu">
+                                        <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Index">Usuarios</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Empleado" asp-action="Index">Empleados</a></li>
+                                        <li><a class="dropdown-item" asp-controller="MetodoPago" asp-action="Index">Métodos de pago</a></li>
+                                        <li><a class="dropdown-item" asp-controller="TipoCliente" asp-action="Index">Tipos de cliente</a></li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-xl-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item me-xl-3 mb-2 mb-xl-0">
+                                <span class="text-dark fw-bold">@User.Identity.Name</span>
+                                <small class="d-block text-muted">@User.FindFirst(ClaimTypes.Role)?.Value</small>
                             </li>
-
                             <li class="nav-item">
-                                <form asp-controller="Usuario"
-                                      asp-action="Logout"
-                                      method="post">
-
-                                    <button type="submit"
-                                            class="btn btn-outline-danger">
-                                        Cerrar sesión
-                                    </button>
-
+                                <form asp-controller="Usuario" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-outline-danger">Cerrar sesión</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a asp-controller="Usuario"
-                                   asp-action="Login"
-                                   class="btn btn-dark">
-                                    Iniciar sesión
-                                </a>
+                                <a asp-controller="Usuario" asp-action="Login" class="btn btn-dark">Iniciar sesión</a>
                             </li>
                         }
-
                     </ul>
-
                 </div>
             </div>
         </nav>
@@ -89,7 +143,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - Ferreteria - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; @DateTime.Now.Year - Ferretería - <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>
 

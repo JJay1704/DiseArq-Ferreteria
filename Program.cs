@@ -26,6 +26,7 @@ builder.Services.AddScoped<IVentaRepository, VentaRepository>();
 builder.Services.AddScoped<IVentaService, VentaService>();
 builder.Services.AddScoped<ITrasladoRepository, TrasladoRepository>();
 builder.Services.AddScoped<ITrasladoService, TrasladoService>();
+builder.Services.AddScoped<IComprobanteService, ComprobanteService>();
 builder.Services.AddStateMachine<VentaStateMachineConfig, EstadoVenta>();
 builder.Services.AddStateMachine<RequerimientoStateMachineConfig, EstadoRequerimiento>();
 builder.Services.AddStateMachine<OrdenCompraStateMachineConfig, EstadoOrdenCompra>();
