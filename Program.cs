@@ -2,6 +2,7 @@
 using Ferreteria.Data;
 using Ferreteria.Repositories;
 using Ferreteria.Services;
+using Ferreteria.States;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -17,6 +18,18 @@ builder.Services.AddDbContext<AppData>(options =>
 // Repositorios y servicios
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IInventarioRepository, InventarioRepository>();
+builder.Services.AddScoped<IInventarioService, InventarioService>();
+builder.Services.AddScoped<ICompraRepository, CompraRepository>();
+builder.Services.AddScoped<ICompraService, CompraService>();
+builder.Services.AddScoped<IVentaRepository, VentaRepository>();
+builder.Services.AddScoped<IVentaService, VentaService>();
+builder.Services.AddScoped<ITrasladoRepository, TrasladoRepository>();
+builder.Services.AddScoped<ITrasladoService, TrasladoService>();
+builder.Services.AddStateMachine<VentaStateMachineConfig, EstadoVenta>();
+builder.Services.AddStateMachine<RequerimientoStateMachineConfig, EstadoRequerimiento>();
+builder.Services.AddStateMachine<OrdenCompraStateMachineConfig, EstadoOrdenCompra>();
+builder.Services.AddStateMachine<TrasladoStateMachineConfig, EstadoTraslado>();
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<ValidacionCookieService>();
 

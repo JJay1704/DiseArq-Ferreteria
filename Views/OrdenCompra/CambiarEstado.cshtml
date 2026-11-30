@@ -1,0 +1,54 @@
+@model Ferreteria.ViewModels.OrdenCompraVM
+
+@{
+    ViewData["Title"] = "Cambiar estado de la orden";
+}
+
+<h1>Cambiar estado de la orden</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Número</dt>
+    <dd class="col-sm-9">@Model.IdOrdenCompra</dd>
+
+    <dt class="col-sm-3">Proveedor</dt>
+    <dd class="col-sm-9">@Model.ProveedorNombre</dd>
+
+    <dt class="col-sm-3">Sede</dt>
+    <dd class="col-sm-9">@Model.SedeNombre</dd>
+
+    <dt class="col-sm-3">Estado actual</dt>
+    <dd class="col-sm-9">@Model.EstadoNombre</dd>
+</dl>
+
+<div class="alert alert-info">
+    Para marcar la orden como <strong>Recibida</strong> y actualizar el stock,
+    use la opción <strong>Registrar recepción</strong>.
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="CambiarEstado" method="post">
+            <input type="hidden" name="id" value="@Model.IdOrdenCompra" />
+
+            <div class="mb-3">
+                <label class="form-label">Nuevo estado</label>
+                <select name="nuevoEstado"
+                        class="form-select"
+                        asp-items="ViewBag.Estados">
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Actualizar
+            </button>
+
+            <a asp-action="Detalles"
+               asp-route-id="@Model.IdOrdenCompra"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>

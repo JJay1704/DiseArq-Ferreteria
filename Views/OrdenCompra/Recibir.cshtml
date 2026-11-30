@@ -1,0 +1,103 @@
+@model Ferreteria.ViewModels.RecepcionVM
+
+@{
+    ViewData["Title"] = "Registrar recepción de orden";
+}
+
+<h1>Registrar recepción de orden</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    <p>
+        Orden: <strong>@Model.IdOrdenCompra</strong> |
+        Proveedor: <strong>@Model.ProveedorNombre</strong> |
+        Sede: <strong>@Model.SedeNombre</strong>
+    </p>
+    <p class="mb-0">
+        La cantidad ingresada al stock es
+        <strong>recibida - dañada</strong>. Los productos dañados no se
+        contabilizan como stock y quedan registrados como incidencia.
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Recibir" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <input type="hidden" asp-for="IdOrdenCompra" />
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th style="width: 130px;">Ordenado</th>
+                            <th style="width: 150px;">Recibido</th>
+                            <th style="width: 150px;">Dañado</th>
+                            <th style="width: 150px;">A ingresar</th>
+                            <th>Observación</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (var i = 0; i < Model.Detalles.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden"
+                                           asp-for="Detalles[i].IdDetalleOrden" />
+                                    <input type="hidden"
+                                           asp-for="Detalles[i].IdProducto" />
+                                    @Model.Detalles[i].ProductoNombre
+                                </td>
+                                <td>
+                                    <input type="hidden"
+                                           asp-for="Detalles[i].CantidadOrdenada" />
+                                    @Model.Detalles[i].CantidadOrdenada.ToString("N2")
+                                </td>
+                                <td>
+                                    <input asp-for="Detalles[i].CantidadRecibida"
+                                           class="form-control" />
+                                    <span asp-validation-for="Detalles[i].CantidadRecibida"
+                                          class="text-danger"></span>
+                                </td>
+                                <td>
+                                    <input asp-for="Detalles[i].CantidadDanada"
+                                           class="form-control" />
+                                    <span asp-validation-for="Detalles[i].CantidadDanada"
+                                          class="text-danger"></span>
+                                </td>
+                                <td class="align-middle">
+                                    @Model.Detalles[i].CantidadIngresada.ToString("N2")
+                                </td>
+                                <td>
+                                    <input asp-for="Detalles[i].Observacion"
+                                           class="form-control" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Confirmar recepción
+            </button>
+
+            <a asp-action="Detalles"
+               asp-route-id="@Model.IdOrdenCompra"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,130 @@
+@model Ferreteria.ViewModels.TrasladoVM
+
+@{
+    ViewData["Title"] = "Detalle del traslado";
+}
+
+<h1>Detalle del traslado</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Número</dt>
+            <dd class="col-sm-8">@Model.IdTraslado</dd>
+
+            <dt class="col-sm-4">Fecha</dt>
+            <dd class="col-sm-8">
+                @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+            </dd>
+
+            <dt class="col-sm-4">Sede de origen</dt>
+            <dd class="col-sm-8">@Model.SedeOrigenNombre</dd>
+
+            <dt class="col-sm-4">Sede de destino</dt>
+            <dd class="col-sm-8">@Model.SedeDestinoNombre</dd>
+
+            <dt class="col-sm-4">Estado</dt>
+            <dd class="col-sm-8">
+                <span class="badge bg-secondary">
+                    @Model.EstadoNombre
+                </span>
+            </dd>
+
+            <dt class="col-sm-4">Observación</dt>
+            <dd class="col-sm-8">@Model.Observacion</dd>
+        </dl>
+
+        @if (Model.Estado ==
+             (int)Ferreteria.States.EstadoTraslado.Pendiente)
+        {
+            <form asp-action="Autorizar"
+                  asp-route-id="@Model.IdTraslado"
+                  method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-primary">
+                    Autorizar
+                </button>
+            </form>
+
+            <form asp-action="Anular"
+                  asp-route-id="@Model.IdTraslado"
+                  method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-danger">
+                    Anular
+                </button>
+            </form>
+        }
+
+        @if (Model.Estado ==
+             (int)Ferreteria.States.EstadoTraslado.Autorizado)
+        {
+            <div class="alert alert-warning">
+                Al confirmar se descontará el stock de la sede de origen y se
+                registrará la entrada en la sede de destino en una sola
+                operación.
+            </div>
+
+            <form asp-action="Confirmar"
+                  asp-route-id="@Model.IdTraslado"
+                  method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    Confirmar traslado
+                </button>
+            </form>
+
+            <form asp-action="Anular"
+                  asp-route-id="@Model.IdTraslado"
+                  method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-danger">
+                    Anular
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<h2 class="mt-4">Productos</h2>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var linea in Model.Lineas)
+            {
+                <tr>
+                    <td>@linea.ProductoNombre</td>
+                    <td>@linea.Cantidad.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary mt-3">
+    Regresar
+</a>

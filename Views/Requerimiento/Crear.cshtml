@@ -1,0 +1,91 @@
+@model Ferreteria.ViewModels.RequerimientoVM
+
+@{
+    ViewData["Title"] = "Nuevo requerimiento de compra";
+}
+
+<h1>Nuevo requerimiento de compra</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    Registre los productos y cantidades que necesita. El requerimiento
+    se crea en estado <strong>Pendiente</strong> y posteriormente podrá
+    generar una orden de compra a partir de él.
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        <form asp-action="Crear" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="IdSede" class="form-label">
+                    Sede que solicita
+                </label>
+                <select asp-for="IdSede"
+                        class="form-select"
+                        asp-items="ViewBag.Sedes">
+                    <option value="">Seleccione una sede</option>
+                </select>
+                <span asp-validation-for="IdSede" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observacion" class="form-label">
+                    Observación
+                </label>
+                <textarea asp-for="Observacion" class="form-control"
+                          rows="2"></textarea>
+                <span asp-validation-for="Observacion"
+                      class="text-danger"></span>
+            </div>
+
+            <h2 class="h5 mt-4">Productos solicitados</h2>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th style="width: 180px;">Cantidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Lineas.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <select asp-for="Lineas[i].IdProducto"
+                                            class="form-select"
+                                            asp-items="ViewBag.Productos">
+                                        <option value="">Seleccione un producto</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input asp-for="Lineas[i].Cantidad"
+                                           class="form-control" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

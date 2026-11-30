@@ -1,0 +1,127 @@
+@model IEnumerable<Ferreteria.ViewModels.MovimientoStockVM>
+
+@{
+    ViewData["Title"] = "Movimientos de stock";
+}
+
+<h1>Movimientos de stock</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<form asp-action="Movimientos" method="get" class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Producto</label>
+            <select name="idProducto"
+                    class="form-select"
+                    asp-items="ViewBag.Productos">
+                <option value="">Todos los productos</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Sede</label>
+            <select name="idSede"
+                    class="form-select"
+                    asp-items="ViewBag.Sedes">
+                <option value="">Todas las sedes</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Desde</label>
+            <input type="date"
+                   name="desde"
+                   value="@ViewBag.Desde"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Hasta</label>
+            <input type="date"
+                   name="hasta"
+                   value="@ViewBag.Hasta"
+                   class="form-control" />
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Movimientos" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </div>
+</form>
+
+<p>
+    <a asp-action="Registrar" class="btn btn-primary">
+        Registrar movimiento
+    </a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Sede</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Stock anterior</th>
+                <th>Stock posterior</th>
+                <th>Usuario</th>
+                <th>Referencia</th>
+                <th>Observación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.ProductoNombre</td>
+                    <td>@item.SedeNombre</td>
+                    <td>
+                        @if (item.TipoNombre == "Ingreso" ||
+                             item.TipoNombre == "TrasladoEntrada" ||
+                             item.TipoNombre == "Liberacion")
+                        {
+                            <span class="badge bg-success">
+                                @item.TipoNombre
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                @item.TipoNombre
+                            </span>
+                        }
+                    </td>
+                    <td>@item.Cantidad.ToString("N2")</td>
+                    <td>@item.StockAnterior.ToString("N2")</td>
+                    <td>@item.StockPosterior.ToString("N2")</td>
+                    <td>@item.UsuarioNombre</td>
+                    <td>@item.Referencia</td>
+                    <td>@item.Observacion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        No se encontraron movimientos con los filtros seleccionados.
+    </p>
+}
