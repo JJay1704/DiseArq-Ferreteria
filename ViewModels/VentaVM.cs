@@ -14,6 +14,10 @@ namespace Ferreteria.ViewModels
 
         public string? ClienteNombre { get; set; }
 
+        public string? ClienteTipoDocumento { get; set; }
+
+        public string? ClienteNumeroDocumento { get; set; }
+
         public int IdEmpleado { get; set; }
 
         public string? EmpleadoNombre { get; set; }
@@ -38,6 +42,14 @@ namespace Ferreteria.ViewModels
         public decimal Impuesto { get; set; }
 
         public decimal Total { get; set; }
+
+        public int? IdComprobante { get; set; }
+
+        public string? NumeroComprobante { get; set; }
+
+        public string? TipoComprobante { get; set; }
+
+        public string? EstadoComprobante { get; set; }
 
         public decimal SubtotalCalculado =>
             Lineas.Sum(l => l.Subtotal);

@@ -12,10 +12,14 @@ namespace Ferreteria.Controllers
     public class VentaController : Controller
     {
         private readonly IVentaService _ventaService;
+        private readonly IComprobanteService _comprobanteService;
 
-        public VentaController(IVentaService ventaService)
+        public VentaController(
+            IVentaService ventaService,
+            IComprobanteService comprobanteService)
         {
             _ventaService = ventaService;
+            _comprobanteService = comprobanteService;
         }
 
         [HttpGet]
@@ -50,6 +54,17 @@ namespace Ferreteria.Controllers
             if (venta == null)
             {
                 return NotFound();
+            }
+
+            var comprobante = await _comprobanteService
+                .ObtenerPorVentaAsync(id);
+
+            if (comprobante != null)
+            {
+                venta.IdComprobante = comprobante.IdComprobante;
+                venta.NumeroComprobante = $"{comprobante.Tipo} {comprobante.NumeroCompleto}";
+                venta.TipoComprobante = comprobante.Tipo.ToString();
+                venta.EstadoComprobante = comprobante.Estado.ToString();
             }
 
             return View(venta);
@@ -213,9 +228,15 @@ namespace Ferreteria.Controllers
 
         private async Task CargarListas(VentaVM modelo)
         {
+            var clientes = await _ventaService.ListarClientesAsync();
             ViewBag.Clientes = new SelectList(
-                await _ventaService.ListarClientesAsync(),
-                "IdCliente", "Nombres", modelo.IdCliente);
+                clientes.Select(cliente => new
+                {
+                    cliente.IdCliente,
+                    Etiqueta = $"{cliente.Nombres} {cliente.ApePat} {cliente.ApeMat}".Trim()
+                        + $" — {cliente.TipoDoc} {cliente.NumDoc}"
+                }),
+                "IdCliente", "Etiqueta", modelo.IdCliente);
 
             ViewBag.Empleados = new SelectList(
                 await _ventaService.ListarEmpleadosAsync(),
@@ -229,9 +250,7 @@ namespace Ferreteria.Controllers
                 await _ventaService.ListarSedesAsync(),
                 "IdSede", "Nombre", modelo.IdSede);
 
-            ViewBag.Productos = new SelectList(
-                await _ventaService.ListarProductosAsync(),
-                "IdProducto", "Nombre");
+            ViewBag.Productos = await _ventaService.ListarProductosAsync();
         }
     }
 }

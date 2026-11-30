@@ -18,7 +18,7 @@
 
 <div class="row">
     <div class="col-md-12">
-        <form asp-action="Crear" method="post">
+        <form asp-action="Crear" method="post" novalidate>
             <div asp-validation-summary="ModelOnly"
                  class="text-danger mb-3"></div>
 
@@ -75,6 +75,7 @@
             </div>
 
             <h2 class="h5 mt-4">Productos del pedido</h2>
+            <p class="text-muted">Agrega uno o más productos; las filas que dejes vacías se ignoran.</p>
 
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
@@ -90,28 +91,33 @@
                     <tbody>
                         @for (var i = 0; i < Model.Lineas.Count; i++)
                         {
-                            <tr>
+                            <tr class="sale-line">
                                 <td>
                                     <select asp-for="Lineas[i].IdProducto"
-                                            class="form-select"
-                                            asp-items="ViewBag.Productos">
+                                            class="form-select producto-select sale-line-field">
                                         <option value="">Seleccione un producto</option>
+                                        @foreach (var producto in (IEnumerable<Ferreteria.Models.Producto>)ViewBag.Productos)
+                                        {
+                                            <option value="@producto.IdProducto" data-price="@producto.PrecioVenta">
+                                                @producto.Codigo - @producto.Nombre
+                                            </option>
+                                        }
                                     </select>
                                 </td>
                                 <td>
                                     <input asp-for="Lineas[i].Cantidad"
-                                           class="form-control" />
+                                           class="form-control sale-line-field" />
                                 </td>
                                 <td>
                                     <input asp-for="Lineas[i].PrecioUnitario"
-                                           class="form-control" />
+                                           class="form-control sale-line-field" />
                                 </td>
                                 <td>
                                     <input asp-for="Lineas[i].Descuento"
-                                           class="form-control" />
+                                           class="form-control sale-line-field" />
                                 </td>
-                                <td class="align-middle">
-                                    @Model.Lineas[i].Subtotal.ToString("N2")
+                                <td class="align-middle text-end">
+                                    <span class="line-subtotal">@Model.Lineas[i].Subtotal.ToString("N2")</span>
                                 </td>
                             </tr>
                         }
@@ -126,19 +132,19 @@
                             <tr>
                                 <th class="text-end">Subtotal</th>
                                 <td class="text-end">
-                                    @Model.SubtotalCalculado.ToString("N2")
+                                    <span id="sale-subtotal">@Model.SubtotalCalculado.ToString("N2")</span>
                                 </td>
                             </tr>
                             <tr>
                                 <th class="text-end">IGV (@VentaVM.TasaIgv.ToString("P0"))</th>
                                 <td class="text-end">
-                                    @Model.ImpuestoCalculado.ToString("N2")
+                                    <span id="sale-tax">@Model.ImpuestoCalculado.ToString("N2")</span>
                                 </td>
                             </tr>
                             <tr class="table-active">
                                 <th class="text-end">Total</th>
                                 <td class="text-end">
-                                    <strong>@Model.TotalCalculado.ToString("N2")</strong>
+                                    <strong id="sale-total">@Model.TotalCalculado.ToString("N2")</strong>
                                 </td>
                             </tr>
                         </tbody>
@@ -161,4 +167,55 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        (() => {
+            const form = document.querySelector('form[asp-action="Crear"]') || document.querySelector('form');
+            if (!form) return;
+
+            const taxRate = @VentaVM.TasaIgv.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const numberFormat = new Intl.NumberFormat('es-PE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            form.querySelectorAll('.sale-line-field').forEach(field => {
+                field.removeAttribute('required');
+                field.removeAttribute('data-val');
+            });
+
+            const updateTotals = () => {
+                let subtotal = 0;
+
+                form.querySelectorAll('tbody tr').forEach(row => {
+                    const quantity = Number(row.querySelector('[name$=".Cantidad"]')?.value) || 0;
+                    const price = Number(row.querySelector('[name$=".PrecioUnitario"]')?.value) || 0;
+                    const discount = Number(row.querySelector('[name$=".Descuento"]')?.value) || 0;
+                    const lineSubtotal = Math.max(0, quantity * price - discount);
+                    const output = row.querySelector('.line-subtotal');
+
+                    if (output) output.textContent = numberFormat.format(lineSubtotal);
+                    subtotal += lineSubtotal;
+                });
+
+                const tax = Math.round((subtotal * taxRate + Number.EPSILON) * 100) / 100;
+                form.querySelector('#sale-subtotal').textContent = numberFormat.format(subtotal);
+                form.querySelector('#sale-tax').textContent = numberFormat.format(tax);
+                form.querySelector('#sale-total').textContent = numberFormat.format(subtotal + tax);
+            };
+
+            form.addEventListener('input', updateTotals);
+            form.addEventListener('change', event => {
+                if (event.target.matches('.producto-select')) {
+                    const price = event.target.selectedOptions[0]?.dataset.price;
+                    const row = event.target.closest('tr');
+                    const priceInput = row?.querySelector('[name$=".PrecioUnitario"]');
+                    if (priceInput && price !== undefined) priceInput.value = price;
+                }
+                updateTotals();
+            });
+
+            updateTotals();
+        })();
+    </script>
 }

@@ -5,7 +5,7 @@ namespace Ferreteria.ViewModels
     public class DetalleRequerimientoVM
     {
         [Display(Name = "Producto")]
-        public int IdProducto { get; set; }
+        public int? IdProducto { get; set; }
 
         [Display(Name = "Cantidad")]
         public decimal Cantidad { get; set; }

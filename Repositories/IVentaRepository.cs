@@ -20,6 +20,7 @@ namespace Ferreteria.Repositories
         Task<ReservaStock?> GetReservaAsync(int idReserva);
 
         Task<List<Cliente>> GetClientesAsync();
+        Task<Cliente?> GetClienteAsync(int idCliente);
         Task<List<Empleado>> GetEmpleadosAsync();
         Task<List<MetodoPago>> GetMetodosPagoAsync();
         Task<List<Sede>> GetSedesAsync();

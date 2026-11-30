@@ -1,0 +1,39 @@
+@model IEnumerable<Ferreteria.Models.ComprobanteElectronico>
+
+@{
+    ViewData["Title"] = "Comprobantes electrónicos";
+}
+
+<h1>Comprobantes electrónicos</h1>
+<p class="text-muted">Consulta los comprobantes emitidos.</p>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr><th>Comprobante</th><th>Fecha</th><th>Cliente</th><th>Documento</th><th>Venta</th><th>Estado</th><th class="text-end">Total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var comprobante in Model)
+            {
+                <tr>
+                    <td>@comprobante.Tipo @comprobante.NumeroCompleto</td>
+                    <td>@comprobante.FechaEmision.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@comprobante.ClienteNombre</td>
+                    <td>@comprobante.TipoDocumentoCliente @comprobante.NumeroDocumentoCliente</td>
+                    <td>@comprobante.IdVenta</td>
+                    <td>
+                        <span class="badge @(comprobante.Estado == Ferreteria.Models.EstadoComprobanteElectronico.Aceptado ? "bg-success" : "bg-danger")">
+                            @comprobante.Estado
+                        </span>
+                    </td>
+                    <td class="text-end">@comprobante.Total.ToString("C")</td>
+                    <td><a asp-action="Detalles" asp-route-id="@comprobante.IdComprobante" class="btn btn-sm btn-outline-primary">Ver</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (!Model.Any())
+{
+    <p class="text-muted">Aún no se han emitido comprobantes.</p>
+}

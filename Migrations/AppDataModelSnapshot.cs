@@ -106,6 +106,76 @@ namespace Ferreteria.Migrations
                     b.ToTable("Cliente", (string)null);
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.ComprobanteElectronico", b =>
+                {
+                    b.Property<int>("IdComprobante")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdComprobante"));
+
+                    b.Property<string>("ClienteNombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Correlativo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaEmision")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdVenta")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Impuesto")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("NumeroDocumentoCliente")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("Respuesta")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Serie")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoDocumentoCliente")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdComprobante");
+
+                    b.HasIndex("FechaEmision");
+
+                    b.HasIndex("IdVenta")
+                        .IsUnique();
+
+                    b.HasIndex("Tipo", "Serie", "Correlativo")
+                        .IsUnique();
+
+                    b.ToTable("ComprobanteElectronico", (string)null);
+                });
+
             modelBuilder.Entity("Ferreteria.Models.DetVenta", b =>
                 {
                     b.Property<int>("IdDetVent")
@@ -139,6 +209,50 @@ namespace Ferreteria.Migrations
                     b.HasIndex("IdVenta");
 
                     b.ToTable("DetVent", (string)null);
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleComprobanteElectronico", b =>
+                {
+                    b.Property<int>("IdDetalleComprobante")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDetalleComprobante"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("CodigoProducto")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Descuento")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("IdComprobante")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdDetalleComprobante");
+
+                    b.HasIndex("IdComprobante");
+
+                    b.ToTable("DetalleComprobanteElectronico", (string)null);
                 });
 
             modelBuilder.Entity("Ferreteria.Models.DetalleOrdenCompra", b =>
@@ -995,6 +1109,17 @@ namespace Ferreteria.Migrations
                     b.Navigation("TipoClienteNavegacion");
                 });
 
+            modelBuilder.Entity("Ferreteria.Models.ComprobanteElectronico", b =>
+                {
+                    b.HasOne("Ferreteria.Models.Venta", "Venta")
+                        .WithMany()
+                        .HasForeignKey("IdVenta")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Venta");
+                });
+
             modelBuilder.Entity("Ferreteria.Models.DetVenta", b =>
                 {
                     b.HasOne("Ferreteria.Models.Producto", "Producto")
@@ -1010,6 +1135,17 @@ namespace Ferreteria.Migrations
                     b.Navigation("Producto");
 
                     b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.DetalleComprobanteElectronico", b =>
+                {
+                    b.HasOne("Ferreteria.Models.ComprobanteElectronico", "Comprobante")
+                        .WithMany("Detalles")
+                        .HasForeignKey("IdComprobante")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Comprobante");
                 });
 
             modelBuilder.Entity("Ferreteria.Models.DetalleOrdenCompra", b =>
@@ -1344,6 +1480,11 @@ namespace Ferreteria.Migrations
             modelBuilder.Entity("Ferreteria.Models.Cliente", b =>
                 {
                     b.Navigation("Ventas");
+                });
+
+            modelBuilder.Entity("Ferreteria.Models.ComprobanteElectronico", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("Ferreteria.Models.Empleado", b =>

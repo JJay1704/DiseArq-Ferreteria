@@ -129,14 +129,25 @@ namespace Ferreteria.Repositories
         {
             return await _appData.Clientes
                 .AsNoTracking()
+                .Where(c => c.Nombres.Trim() != string.Empty &&
+                            c.TipoDoc.Trim() != string.Empty &&
+                            c.NumDoc.Trim() != string.Empty)
                 .OrderBy(c => c.Nombres)
                 .ToListAsync();
+        }
+
+        public async Task<Cliente?> GetClienteAsync(int idCliente)
+        {
+            return await _appData.Clientes
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.IdCliente == idCliente);
         }
 
         public async Task<List<Empleado>> GetEmpleadosAsync()
         {
             return await _appData.Empleados
                 .AsNoTracking()
+                .Where(e => e.Nombres.Trim() != string.Empty)
                 .OrderBy(e => e.Nombres)
                 .ToListAsync();
         }
@@ -145,6 +156,7 @@ namespace Ferreteria.Repositories
         {
             return await _appData.MetodosPago
                 .AsNoTracking()
+                .Where(mp => mp.Nombre.Trim() != string.Empty)
                 .OrderBy(mp => mp.Nombre)
                 .ToListAsync();
         }
@@ -153,7 +165,7 @@ namespace Ferreteria.Repositories
         {
             return await _appData.Sedes
                 .AsNoTracking()
-                .Where(s => s.Activo)
+                .Where(s => s.Activo && s.Nombre.Trim() != string.Empty)
                 .OrderBy(s => s.Nombre)
                 .ToListAsync();
         }
@@ -162,7 +174,7 @@ namespace Ferreteria.Repositories
         {
             return await _appData.Productos
                 .AsNoTracking()
-                .Where(p => p.Estado == 1)
+                .Where(p => p.Estado == 1 && p.Nombre.Trim() != string.Empty)
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
         }

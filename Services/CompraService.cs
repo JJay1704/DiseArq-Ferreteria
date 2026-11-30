@@ -174,7 +174,7 @@ namespace Ferreteria.Services
             }
 
             var lineas = modelo.Lineas
-                .Where(l => l.IdProducto > 0 || l.Cantidad > 0)
+                .Where(l => l.IdProducto.HasValue || l.Cantidad > 0)
                 .ToList();
 
             if (lineas.Count == 0)
@@ -182,7 +182,7 @@ namespace Ferreteria.Services
                 return ("Ingrese al menos un producto para el requerimiento.", 0);
             }
 
-            if (lineas.Any(l => l.IdProducto <= 0 || l.Cantidad <= 0))
+            if (lineas.Any(l => !l.IdProducto.HasValue || l.IdProducto.Value <= 0 || l.Cantidad <= 0))
             {
                 return ("Cada línea debe tener un producto y una cantidad mayor a cero.", 0);
             }
@@ -192,15 +192,16 @@ namespace Ferreteria.Services
                 return ("Las cantidades deben tener como máximo dos decimales.", 0);
             }
 
-            if (lineas.Select(l => l.IdProducto).Distinct().Count() != lineas.Count)
+            if (lineas.Select(l => l.IdProducto!.Value).Distinct().Count() != lineas.Count)
             {
                 return ("No se puede repetir un producto en el requerimiento.", 0);
             }
 
             foreach (var linea in lineas)
             {
+                var idProducto = linea.IdProducto!.Value;
                 var producto = await _compraRepository
-                    .GetProductoAsync(linea.IdProducto);
+                    .GetProductoAsync(idProducto);
 
                 if (producto == null || producto.Estado != 1)
                 {
@@ -217,7 +218,7 @@ namespace Ferreteria.Services
                 Observacion = modelo.Observacion?.Trim(),
                 Detalles = lineas.Select(l => new DetalleRequerimiento
                 {
-                    IdProducto = l.IdProducto,
+                    IdProducto = l.IdProducto!.Value,
                     Cantidad = l.Cantidad
                 }).ToList()
             };
@@ -334,7 +335,7 @@ namespace Ferreteria.Services
             }
 
             var lineas = modelo.Lineas
-                .Where(l => l.IdProducto > 0 || l.Cantidad > 0 || l.PrecioUnitario > 0)
+                .Where(l => l.IdProducto.HasValue || l.Cantidad > 0 || l.PrecioUnitario > 0)
                 .ToList();
 
             if (lineas.Count == 0)
@@ -342,8 +343,8 @@ namespace Ferreteria.Services
                 return ("Ingrese al menos un producto para la orden.", 0);
             }
 
-            if (lineas.Any(l => l.IdProducto <= 0 || l.Cantidad <= 0 ||
-                                l.PrecioUnitario < 0))
+            if (lineas.Any(l => !l.IdProducto.HasValue || l.IdProducto.Value <= 0 ||
+                                l.Cantidad <= 0 || l.PrecioUnitario < 0))
             {
                 return ("Cada línea debe tener producto, cantidad y precio válidos.", 0);
             }
@@ -354,15 +355,16 @@ namespace Ferreteria.Services
                 return ("Las cantidades y precios deben tener máximo dos decimales.", 0);
             }
 
-            if (lineas.Select(l => l.IdProducto).Distinct().Count() != lineas.Count)
+            if (lineas.Select(l => l.IdProducto!.Value).Distinct().Count() != lineas.Count)
             {
                 return ("No se puede repetir un producto en la orden.", 0);
             }
 
             foreach (var linea in lineas)
             {
+                var idProducto = linea.IdProducto!.Value;
                 var producto = await _compraRepository
-                    .GetProductoAsync(linea.IdProducto);
+                    .GetProductoAsync(idProducto);
 
                 if (producto == null || producto.Estado != 1)
                 {
@@ -386,7 +388,7 @@ namespace Ferreteria.Services
                 Observacion = modelo.Observacion?.Trim(),
                 Detalles = lineas.Select(l => new DetalleOrdenCompra
                 {
-                    IdProducto = l.IdProducto,
+                    IdProducto = l.IdProducto!.Value,
                     Cantidad = l.Cantidad,
                     PrecioUnitario = l.PrecioUnitario
                 }).ToList()

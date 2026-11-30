@@ -2,9 +2,9 @@ namespace Ferreteria.ViewModels
 {
     public class DetalleVentaVM
     {
-        public int IdProducto { get; set; }
+        public int? IdProducto { get; set; }
 
-        public string? Codigo { get; set; }
+        public string? Codigo { get; set;}
 
         public string? ProductoNombre { get; set; }
 
