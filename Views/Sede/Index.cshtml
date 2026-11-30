@@ -1,0 +1,107 @@
+﻿@model IEnumerable<Ferreteria.Models.Sede>
+
+@{
+    ViewData["Title"] = "Sedes";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Sedes</h2>
+
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-action="Crear" class="btn btn-primary">
+                Registrar sede
+            </a>
+        }
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input type="text" name="buscar" value="@ViewBag.Buscar"
+                   class="form-control"
+                   placeholder="Buscar por nombre o ciudad..." />
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Ciudad</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <th>Acciones</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var sede in Model)
+                    {
+                        <tr>
+                            <td>@sede.Nombre</td>
+                            <td>@sede.Ciudad</td>
+                            <td>@sede.Direccion</td>
+                            <td>@sede.Telefono</td>
+                            <td>
+                                @if (sede.Activo)
+                                {
+                                    <span class="badge bg-success">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactiva</span>
+                                }
+                            </td>
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <td>
+                                    <a asp-action="Editar"
+                                       asp-route-id="@sede.IdSede"
+                                       class="btn btn-sm btn-warning">
+                                        Editar
+                                    </a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            No se encontraron sedes registradas.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

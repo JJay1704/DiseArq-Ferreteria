@@ -1,0 +1,37 @@
+﻿@model Ferreteria.ViewModels.ClienteVM
+
+@{
+    ViewData["Title"] = "Editar cliente";
+}
+
+<h1>Editar cliente</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Editar"
+              asp-route-id="@Model.IdCliente"
+              method="post">
+
+            <input type="hidden" asp-for="IdCliente" />
+
+            <partial name="_Formulario" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

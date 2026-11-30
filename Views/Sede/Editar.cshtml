@@ -1,0 +1,28 @@
+﻿@model Ferreteria.ViewModels.SedeVM
+
+@{
+    ViewData["Title"] = "Editar sede";
+}
+
+<div class="container mt-4">
+    <h2>Editar sede</h2>
+    <hr />
+
+    <form asp-action="Editar" asp-route-id="@Model.IdSede" method="post">
+        <partial name="_Formulario" model="Model" />
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

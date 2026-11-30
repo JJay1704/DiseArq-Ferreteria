@@ -1,0 +1,126 @@
+﻿@model Ferreteria.ViewModels.UsuarioCrearVM
+
+@{
+    ViewData["Title"] = "Nuevo usuario";
+}
+
+<h1>Nuevo usuario</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+
+        <form asp-action="Crear" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="IdEmpleado"
+                       class="form-label"></label>
+
+                <select asp-for="IdEmpleado"
+                        asp-items="ViewBag.Empleados"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione un empleado
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="IdEmpleado"
+                      class="text-danger"></span>
+
+                <div class="form-text">
+                    Solo aparecen empleados que todavía
+                    no tienen una cuenta.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Correo"
+                       class="form-label"></label>
+
+                <input asp-for="Correo"
+                       class="form-control"
+                       autocomplete="off" />
+
+                <span asp-validation-for="Correo"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password"
+                       class="form-label"></label>
+
+                <input asp-for="Password"
+                       class="form-control"
+                       autocomplete="new-password" />
+
+                <span asp-validation-for="Password"
+                      class="text-danger"></span>
+
+                <div class="form-text">
+                    La contraseña debe tener como mínimo
+                    ocho caracteres.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmarPassword"
+                       class="form-label"></label>
+
+                <input asp-for="ConfirmarPassword"
+                       class="form-control"
+                       autocomplete="new-password" />
+
+                <span asp-validation-for="ConfirmarPassword"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IdRol"
+                       class="form-label"></label>
+
+                <select asp-for="IdRol"
+                        asp-items="ViewBag.Roles"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione un rol
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="IdRol"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="Activo"
+                       class="form-check-input" />
+
+                <label asp-for="Activo"
+                       class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

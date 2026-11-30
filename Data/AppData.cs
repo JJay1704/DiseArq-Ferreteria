@@ -1,3 +1,4 @@
+
 using Ferreteria.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,7 +6,8 @@ namespace Ferreteria.Data
 {
     public class AppData : DbContext
     {
-        public AppData(DbContextOptions<AppData> options) : base(options) { }
+        public AppData(DbContextOptions<AppData> options)
+            : base(options) { }
 
         public DbSet<TipoCliente> TipoClientes { get; set; }
         public DbSet<Cliente> Clientes { get; set; }
@@ -18,12 +20,15 @@ namespace Ferreteria.Data
         public DbSet<DetVenta> DetallesVenta { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Rol> Roles { get; set; }
+        public DbSet<Sede> Sedes { get; set; }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(
+            ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             #region Mapeo de Tablas y Llaves Primarias
+
             modelBuilder.Entity<TipoCliente>().ToTable("TipoCliente").HasKey(tc => tc.IdTpeCliente);
             modelBuilder.Entity<Cliente>().ToTable("Cliente").HasKey(c => c.IdCliente);
             modelBuilder.Entity<Empleado>().ToTable("Empleado").HasKey(e => e.IdEmpleado);
@@ -35,9 +40,12 @@ namespace Ferreteria.Data
             modelBuilder.Entity<DetVenta>().ToTable("DetVent").HasKey(dv => dv.IdDetVent);
             modelBuilder.Entity<Usuario>().ToTable("Usuario").HasKey(u => u.IdUsuario);
             modelBuilder.Entity<Rol>().ToTable("Rol").HasKey(r => r.IdRol);
+            modelBuilder.Entity<Sede>().ToTable("Sede").HasKey(s => s.IdSede);
+
             #endregion
 
             #region Relaciones de Cliente y TipoCliente
+
             modelBuilder.Entity<Cliente>()
                 .HasOne(c => c.TipoClienteNavegacion)
                 .WithMany(tc => tc.Clientes)
@@ -51,9 +59,11 @@ namespace Ferreteria.Data
             modelBuilder.Entity<Cliente>()
                 .Property(c => c.TotalConsum)
                 .HasPrecision(10, 2);
+
             #endregion
 
             #region Relaciones de Producto (Categoría y Marca)
+
             modelBuilder.Entity<Producto>()
                 .HasOne(p => p.Cat)
                 .WithMany(ca => ca.Productos)
@@ -71,9 +81,11 @@ namespace Ferreteria.Data
             modelBuilder.Entity<Producto>().Property(p => p.PrecioVenta).HasPrecision(10, 2);
             modelBuilder.Entity<Producto>().Property(p => p.StockActual).HasPrecision(10, 2);
             modelBuilder.Entity<Producto>().Property(p => p.StockMinimo).HasPrecision(10, 2);
+
             #endregion
 
             #region Relaciones de Venta (Cliente, Empleado, Método de Pago)
+
             modelBuilder.Entity<Venta>()
                 .HasOne(v => v.Cliente)
                 .WithMany(c => c.Ventas)
@@ -99,9 +111,11 @@ namespace Ferreteria.Data
             modelBuilder.Entity<Venta>()
                 .Property(v => v.Fecha)
                 .HasDefaultValueSql("GETDATE()");
+
             #endregion
 
             #region Relaciones de DetVent (Venta y Producto)
+
             modelBuilder.Entity<DetVenta>()
                 .HasOne(dv => dv.Venta)
                 .WithMany(v => v.Detalles)
@@ -117,9 +131,11 @@ namespace Ferreteria.Data
             modelBuilder.Entity<DetVenta>().Property(dv => dv.Cant).HasPrecision(10, 2);
             modelBuilder.Entity<DetVenta>().Property(dv => dv.PrecUnit).HasPrecision(10, 2);
             modelBuilder.Entity<DetVenta>().Property(dv => dv.Descuento).HasPrecision(10, 2);
+
             #endregion
 
             #region Relaciones de Usuario (Rol y Empleado)
+
             modelBuilder.Entity<Usuario>()
                 .HasOne(u => u.Rol)
                 .WithMany(r => r.Usuarios)
@@ -139,9 +155,19 @@ namespace Ferreteria.Data
             modelBuilder.Entity<Rol>()
                 .HasIndex(r => r.NombreRol)
                 .IsUnique();
+
+            #endregion
+
+            #region Configuración de Sede
+
+            modelBuilder.Entity<Sede>()
+                .HasIndex(s => s.Nombre)
+                .IsUnique();
+
             #endregion
 
             #region Datos Iniciales de Roles
+
             modelBuilder.Entity<Rol>().HasData(
                 new Rol
                 {
@@ -162,6 +188,7 @@ namespace Ferreteria.Data
                     Descripcion = "Gestión de ventas y atención al cliente"
                 }
             );
+
             #endregion
         }
     }

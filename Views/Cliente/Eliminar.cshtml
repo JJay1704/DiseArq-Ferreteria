@@ -1,0 +1,58 @@
+﻿@model Ferreteria.Models.Cliente
+
+@{
+    ViewData["Title"] = "Eliminar cliente";
+}
+
+<h1>Eliminar cliente</h1>
+
+<h4>¿Está seguro de eliminar este cliente?</h4>
+
+<hr />
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">Código</dt>
+    <dd class="col-sm-9">@Model.Codigo</dd>
+
+    <dt class="col-sm-3">Cliente</dt>
+    <dd class="col-sm-9">
+        @Model.Nombres @Model.ApePat @Model.ApeMat
+    </dd>
+
+    <dt class="col-sm-3">Documento</dt>
+    <dd class="col-sm-9">
+        @Model.TipoDoc - @Model.NumDoc
+    </dd>
+
+    <dt class="col-sm-3">Tipo de cliente</dt>
+    <dd class="col-sm-9">
+        @Model.TipoClienteNavegacion.Tipo
+    </dd>
+
+    <dt class="col-sm-3">Saldo</dt>
+    <dd class="col-sm-9">
+        S/ @Model.Saldo.ToString("N2")
+    </dd>
+
+    <dt class="col-sm-3">Total consumido</dt>
+    <dd class="col-sm-9">
+        S/ @Model.TotalConsum.ToString("N2")
+    </dd>
+</dl>
+
+<form asp-action="Eliminar"
+      asp-route-id="@Model.IdCliente"
+      method="post">
+
+    <button type="submit" class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

@@ -1,0 +1,66 @@
+﻿@model Ferreteria.ViewModels.EmpleadoVM
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Nombres"
+           class="form-label"></label>
+
+    <input asp-for="Nombres"
+           class="form-control" />
+
+    <span asp-validation-for="Nombres"
+          class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ApePat"
+               class="form-label"></label>
+
+        <input asp-for="ApePat"
+               class="form-control" />
+
+        <span asp-validation-for="ApePat"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="ApeMat"
+               class="form-label"></label>
+
+        <input asp-for="ApeMat"
+               class="form-control" />
+
+        <span asp-validation-for="ApeMat"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="TipoDoc"
+               class="form-label"></label>
+
+        <select asp-for="TipoDoc" class="form-select">
+            <option value="">Seleccione</option>
+            <option value="DNI">DNI</option>
+            <option value="CE">Carnet de extranjería</option>
+        </select>
+
+        <span asp-validation-for="TipoDoc"
+              class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="NumDoc"
+               class="form-label"></label>
+
+        <input asp-for="NumDoc"
+               class="form-control" />
+
+        <span asp-validation-for="NumDoc"
+              class="text-danger"></span>
+    </div>
+</div>

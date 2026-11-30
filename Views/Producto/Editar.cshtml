@@ -1,0 +1,46 @@
+﻿@model Ferreteria.ViewModels.ProductoVM
+
+@{
+    ViewData["Title"] = "Editar producto";
+}
+
+<h1>Editar producto</h1>
+
+<hr />
+
+<div class="alert alert-info">
+    <strong>Stock actual:</strong> @ViewBag.StockActual
+
+    <br />
+
+    Las existencias no se pueden modificar directamente
+    desde este formulario.
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        <form asp-action="Editar"
+              asp-route-id="@Model.IdProducto"
+              method="post">
+
+            <input type="hidden" asp-for="IdProducto" />
+
+            <partial name="_Formulario" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Regresar
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
