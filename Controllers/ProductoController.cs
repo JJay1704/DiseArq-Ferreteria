@@ -30,7 +30,7 @@ namespace Ferreteria.Controllers
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 consulta = consulta.Where(p =>
                     p.Codigo.Contains(buscar) ||

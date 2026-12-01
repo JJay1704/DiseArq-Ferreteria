@@ -25,7 +25,7 @@ namespace Ferreteria.Services
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 productos = productos.Where(p =>
                     p.Codigo.Contains(buscar) ||

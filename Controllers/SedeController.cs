@@ -26,7 +26,7 @@ namespace Ferreteria.Controllers
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 consulta = consulta.Where(s =>
                     s.Nombre.Contains(buscar) ||

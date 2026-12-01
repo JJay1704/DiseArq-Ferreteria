@@ -27,7 +27,7 @@ namespace Ferreteria.Repositories
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 consulta = consulta.Where(p =>
                     p.Ruc.Contains(buscar) ||

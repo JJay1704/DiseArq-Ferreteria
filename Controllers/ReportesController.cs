@@ -164,7 +164,7 @@ namespace Ferreteria.Controllers
             var modelo = new ReporteInventarioVM
             {
                 IdSede = idSede,
-                Buscar = buscar?.Trim(),
+                Buscar = Busqueda.Limpiar(buscar),
                 SoloAlertas = soloAlertas
             };
 

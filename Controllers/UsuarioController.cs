@@ -135,7 +135,7 @@ namespace Ferreteria.Controllers
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 usuarios = usuarios.Where(u =>
                     u.Correo.Contains(

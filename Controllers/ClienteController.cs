@@ -29,7 +29,7 @@ namespace Ferreteria.Controllers
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
-                buscar = buscar.Trim();
+                buscar = Busqueda.Limpiar(buscar);
 
                 if (buscar.All(char.IsDigit))
                 {
