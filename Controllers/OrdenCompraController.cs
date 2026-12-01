@@ -197,8 +197,32 @@ namespace Ferreteria.Controllers
         [Authorize(Roles = "Administrador,Responsable de almacén")]
         public async Task<IActionResult> Recibir(RecepcionVM modelo)
         {
+            modelo.Detalles ??= new();
+
             if (!ModelState.IsValid)
             {
+                var datosBase = await _compraService.ObtenerRecepcionAsync(modelo.IdOrdenCompra);
+                if (datosBase != null)
+                {
+                    modelo.ProveedorNombre ??= datosBase.ProveedorNombre;
+                    modelo.SedeNombre ??= datosBase.SedeNombre;
+                    if (modelo.Detalles.Count == 0)
+                    {
+                        modelo.Detalles = datosBase.Detalles;
+                    }
+                    else
+                    {
+                        foreach (var det in modelo.Detalles)
+                        {
+                            if (string.IsNullOrEmpty(det.ProductoNombre))
+                            {
+                                det.ProductoNombre = datosBase.Detalles
+                                    .FirstOrDefault(d => d.IdDetalleOrden == det.IdDetalleOrden)
+                                    ?.ProductoNombre;
+                            }
+                        }
+                    }
+                }
                 return View(modelo);
             }
 

@@ -141,10 +141,21 @@ namespace Ferreteria.Controllers
                 return View(marca);
             }
 
-            _appData.Marcas.Remove(marca);
-            await _appData.SaveChangesAsync();
+            try
+            {
+                _appData.Marcas.Remove(marca);
+                await _appData.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "No se puede eliminar la marca porque tiene registros asociados.");
+
+                return View(marca);
+            }
         }
     }
 }

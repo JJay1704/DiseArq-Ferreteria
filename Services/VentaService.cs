@@ -160,7 +160,7 @@ namespace Ferreteria.Services
                 return ("El empleado seleccionado no existe.", 0);
             }
 
-            var lineas = modelo.Lineas
+            var lineas = (modelo.Lineas ?? new List<DetalleVentaVM>())
                 .Where(l => l.IdProducto.HasValue || l.Cantidad > 0 ||
                             l.PrecioUnitario > 0 || l.Descuento > 0)
                 .ToList();
@@ -184,11 +184,6 @@ namespace Ferreteria.Services
                 return ("Cantidades, precios y descuentos deben tener máximo dos decimales.", 0);
             }
 
-            if (lineas.Any(l => l.Descuento > l.Cantidad * l.PrecioUnitario))
-            {
-                return ("El descuento no puede superar el subtotal de la línea.", 0);
-            }
-
             if (lineas.Select(l => l.IdProducto!.Value).Distinct().Count() != lineas.Count)
             {
                 return ("No se puede repetir un producto en el pedido.", 0);
@@ -208,6 +203,11 @@ namespace Ferreteria.Services
                 if (linea.PrecioUnitario == 0)
                 {
                     linea.PrecioUnitario = producto.PrecioVenta;
+                }
+
+                if (linea.Descuento > linea.Cantidad * linea.PrecioUnitario)
+                {
+                    return ("El descuento no puede superar el subtotal de la línea.", 0);
                 }
 
                 var stock = await _inventarioService
@@ -366,7 +366,8 @@ namespace Ferreteria.Services
                     Tipo = (int)TipoMovimientoStock.Salida,
                     Cantidad = reserva.Cantidad,
                     Referencia = $"V-{idVenta}",
-                    Observacion = "Salida por venta confirmada"
+                    Observacion = "Salida por venta confirmada",
+                    ConsumeReserva = true
                 }).ToList();
 
             await using var transaccion = await _ventaRepository

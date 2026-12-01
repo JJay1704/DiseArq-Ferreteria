@@ -246,10 +246,21 @@ namespace Ferreteria.Controllers
                 return View(cliente);
             }
 
-            _appData.Clientes.Remove(cliente);
-            await _appData.SaveChangesAsync();
+            try
+            {
+                _appData.Clientes.Remove(cliente);
+                await _appData.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "No se puede eliminar el cliente porque tiene registros asociados.");
+
+                return View(cliente);
+            }
         }
 
         private async Task CargarTiposCliente(

@@ -84,9 +84,12 @@ namespace Ferreteria.Services
                 }
                 .Where(parte => !string.IsNullOrWhiteSpace(parte)));
 
-            comprobante.ClienteNombre = string.IsNullOrWhiteSpace(clienteNombre)
+            var nombreFinal = string.IsNullOrWhiteSpace(clienteNombre)
                 ? cliente.Nombres
                 : clienteNombre;
+            comprobante.ClienteNombre = nombreFinal.Length > 200
+                ? nombreFinal[..200]
+                : nombreFinal;
             comprobante.TipoDocumentoCliente = tipoDocumento;
             comprobante.NumeroDocumentoCliente = numeroDocumento;
             comprobante.Estado = validacion == null
@@ -96,7 +99,14 @@ namespace Ferreteria.Services
                 ? "SUNAT aceptó el comprobante."
                 : $"SUNAT rechazó el comprobante: {validacion}";
 
-            await _appData.SaveChangesAsync();
+            try
+            {
+                await _appData.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return "No se pudo actualizar el comprobante.";
+            }
 
             return validacion;
         }
@@ -117,9 +127,16 @@ namespace Ferreteria.Services
                 return "Solo se pueden eliminar comprobantes rechazados.";
             }
 
-            _appData.ComprobantesElectronicos.Remove(comprobante);
-            await _appData.SaveChangesAsync();
-            return null;
+            try
+            {
+                _appData.ComprobantesElectronicos.Remove(comprobante);
+                await _appData.SaveChangesAsync();
+                return null;
+            }
+            catch (DbUpdateException)
+            {
+                return "No se pudo eliminar el comprobante.";
+            }
         }
 
         public async Task<(string? Error, int IdComprobante)> EmitirAsync(

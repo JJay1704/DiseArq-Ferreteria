@@ -102,9 +102,19 @@ namespace Ferreteria.Controllers
             {
                 return NotFound();
             }
-            _appData.MetodosPago.Remove(metodoPago);
-            await _appData.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+
+            try
+            {
+                _appData.MetodosPago.Remove(metodoPago);
+                await _appData.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "No se puede eliminar el método de pago porque tiene ventas asociadas.");
+                return View(metodoPago);
+            }
         }
     }
 }

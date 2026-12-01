@@ -304,7 +304,11 @@ namespace Ferreteria.Services
 
                 case TipoMovimientoStock.Salida:
                 case TipoMovimientoStock.TrasladoSalida:
-                    if (stockDisponible < modelo.Cantidad)
+                    var disponibleParaSalida = modelo.ConsumeReserva
+                        ? stockAnterior
+                        : stockDisponible;
+                    if (disponibleParaSalida < modelo.Cantidad ||
+                        (modelo.ConsumeReserva && stockReservado < modelo.Cantidad))
                     {
                         return ("Stock disponible insuficiente en la sede " +
                             "seleccionada.", null, null, 0);

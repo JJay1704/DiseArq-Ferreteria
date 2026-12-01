@@ -28,6 +28,8 @@
                  class="text-danger mb-3"></div>
 
             <input type="hidden" asp-for="IdOrdenCompra" />
+            <input type="hidden" asp-for="ProveedorNombre" />
+            <input type="hidden" asp-for="SedeNombre" />
 
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
@@ -51,6 +53,8 @@
                                            asp-for="Detalles[i].IdDetalleOrden" />
                                     <input type="hidden"
                                            asp-for="Detalles[i].IdProducto" />
+                                    <input type="hidden"
+                                           asp-for="Detalles[i].ProductoNombre" />
                                     @Model.Detalles[i].ProductoNombre
                                 </td>
                                 <td>
