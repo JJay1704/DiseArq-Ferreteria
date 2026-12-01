@@ -64,6 +64,7 @@ namespace Ferreteria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id, [Bind("IdCat,Nombre,Descr")] Categoria categoria)
         {
             if (id != categoria.IdCat)

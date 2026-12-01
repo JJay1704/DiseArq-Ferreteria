@@ -57,6 +57,7 @@ namespace Ferreteria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id, [Bind("IdMetPago,Tipo,Nombre,Descripcion,Comision")] MetodoPago metodoPago)
         {
             if (id != metodoPago.IdMetPago)
