@@ -173,7 +173,7 @@ namespace Ferreteria.Services
                 return ("El usuario de la sesión ya no existe.", 0);
             }
 
-            var lineas = modelo.Lineas
+            var lineas = (modelo.Lineas ?? new List<DetalleRequerimientoVM>())
                 .Where(l => l.IdProducto.HasValue || l.Cantidad > 0)
                 .ToList();
 
@@ -327,14 +327,15 @@ namespace Ferreteria.Services
                 var estadoRequerimiento =
                     (EstadoRequerimiento)requerimiento.Estado;
 
-                if (!_estadosRequerimiento.CanTransition(
-                    estadoRequerimiento, EstadoRequerimiento.Atendido))
+                if (estadoRequerimiento == EstadoRequerimiento.Atendido ||
+                    !_estadosRequerimiento.CanTransition(
+                        estadoRequerimiento, EstadoRequerimiento.Atendido))
                 {
                     return ("El requerimiento ya fue atendido o anulado.", 0);
                 }
             }
 
-            var lineas = modelo.Lineas
+            var lineas = (modelo.Lineas ?? new List<DetalleOrdenVM>())
                 .Where(l => l.IdProducto.HasValue || l.Cantidad > 0 || l.PrecioUnitario > 0)
                 .ToList();
 

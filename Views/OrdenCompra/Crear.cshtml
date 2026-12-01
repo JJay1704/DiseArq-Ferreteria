@@ -132,4 +132,17 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        (() => {
+            const form = document.querySelector('form[action$="/OrdenCompra/Crear"]') || document.querySelector('main form');
+            if (!form) return;
+            form.querySelectorAll('tbody input, tbody select').forEach(f => {
+                f.removeAttribute('required');
+                f.removeAttribute('data-val');
+            });
+            form.addEventListener('submit', () => {
+                form.querySelectorAll('tbody input').forEach(i => { if (!i.value.trim()) i.value = '0'; });
+            });
+        })();
+    </script>
 }

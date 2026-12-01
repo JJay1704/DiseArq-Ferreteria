@@ -29,6 +29,8 @@ namespace Ferreteria.ViewModels
         [StringLength(200)]
         public string? Observacion { get; set; }
 
+        public bool ConsumeReserva { get; set; }
+
         // Datos de solo lectura para el listado
         public string? ProductoNombre { get; set; }
 
